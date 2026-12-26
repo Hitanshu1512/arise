@@ -3,7 +3,7 @@ import { authOptions } from "@/lib/auth";
 import { getCharacterForUser, getUserTimezone } from "@/services/characterService";
 import { listWorkoutsForUser } from "@/services/workoutService";
 import { listSessionsForUser, computeSessionSummary } from "@/services/sessionService";
-import { listActiveQuestsForDashboard, listRecentUnlockedAchievements } from "@/services/gamificationService";
+import { listDashboardQuests, listRecentUnlockedAchievements } from "@/services/gamificationService";
 import { listRecentPersonalRecords } from "@/services/personalRecordService";
 import { getSkillPointsAvailableForUser } from "@/services/skillService";
 import Link from "next/link";
@@ -48,7 +48,7 @@ export default async function DashboardPage() {
   const timeZone = await getUserTimezone(userId);
   const [workouts, activeQuests, recentAchievements, recentPRs, recentSessions, skillPoints] = await Promise.all([
     listWorkoutsForUser(userId),
-    listActiveQuestsForDashboard(userId, now, timeZone, 3),
+    listDashboardQuests(userId, now, timeZone),
     listRecentUnlockedAchievements(userId, 5),
     listRecentPersonalRecords(userId, 3),
     listSessionsForUser(userId, "COMPLETED", 3),
@@ -78,7 +78,14 @@ export default async function DashboardPage() {
 
   return (
     <div className="flex flex-col gap-8">
-      <SystemLine message={statusMessage} />
+      <div className="flex flex-col gap-1">
+        <SystemLine message={statusMessage} />
+        {recentSessions.length === 0 && workouts.length === 0 && (
+          <Link href="/welcome" className="font-body text-body-sm text-ion-500 hover:text-mist-100">
+            New here? Take the 1-minute tour →
+          </Link>
+        )}
+      </div>
 
       {/* Identity + momentum */}
       <section className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
@@ -108,7 +115,10 @@ export default async function DashboardPage() {
         </section>
         <section>
           <h2 className="mb-4 font-display text-display-md text-mist-100">Active Quests</h2>
-          <QuestSummaryList quests={activeQuests} />
+          <p className="mb-2 font-data text-caption uppercase tracking-[0.2em] text-mist-400">Today</p>
+          <QuestSummaryList quests={activeQuests.daily} emptyTitle="No daily quests" />
+          <p className="mb-2 mt-4 font-data text-caption uppercase tracking-[0.2em] text-mist-400">This week</p>
+          <QuestSummaryList quests={activeQuests.weekly} emptyTitle="All weekly quests done" />
         </section>
       </div>
 

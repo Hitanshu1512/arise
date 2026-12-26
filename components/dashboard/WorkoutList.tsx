@@ -15,13 +15,18 @@ export function WorkoutList({ workouts }: WorkoutListProps) {
     return (
       <EmptyState
         title="No workouts yet"
-        description="Build your first workout to start tracking progress."
+        description="Pick a starter workout, or build your own."
         action={
-          <Link href="/workouts/new">
-            <Button variant="secondary" size="sm">
-              Build a workout
-            </Button>
-          </Link>
+          <div className="flex gap-2">
+            <Link href="/workouts/library">
+              <Button size="sm">Browse starter workouts</Button>
+            </Link>
+            <Link href="/workouts/new">
+              <Button variant="secondary" size="sm">
+                Build a workout
+              </Button>
+            </Link>
+          </div>
         }
       />
     );

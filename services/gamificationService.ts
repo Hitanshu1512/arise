@@ -255,7 +255,11 @@ export async function evaluateAchievements(
 // --- Read-side (for the /quests and /achievements pages) ---
 
 export async function listQuestsForUser(userId: string, now: Date, timeZone: string) {
-  const definitions = await db.questDefinition.findMany({ where: { isActive: true } });
+  // Daily quests first (today's checklist), then weekly; stable order within each.
+  const definitions = await db.questDefinition.findMany({
+    where: { isActive: true },
+    orderBy: [{ period: "asc" }, { xpReward: "asc" }, { key: "asc" }],
+  });
 
   return Promise.all(
     definitions.map(async (def) => {
@@ -360,4 +364,16 @@ export async function listActiveQuestsForDashboard(userId: string, now: Date, ti
     .filter((q) => q.status === "IN_PROGRESS" && now < q.periodEnd)
     .sort((a, b) => b.progress / b.target - a.progress / a.target)
     .slice(0, limit);
+}
+
+/** Dashboard quests: today's full daily checklist (done or not) plus the
+ * two weekly quests closest to completion. */
+export async function listDashboardQuests(userId: string, now: Date, timeZone: string, weeklyLimit = 2) {
+  const quests = (await listQuestsForUser(userId, now, timeZone)).filter((q) => now < q.periodEnd);
+  const daily = quests.filter((q) => q.period === "DAILY");
+  const weekly = quests
+    .filter((q) => q.period === "WEEKLY" && q.status === "IN_PROGRESS")
+    .sort((a, b) => b.progress / b.target - a.progress / a.target)
+    .slice(0, weeklyLimit);
+  return { daily, weekly };
 }

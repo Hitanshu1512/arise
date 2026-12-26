@@ -104,6 +104,35 @@ const QUESTS: Array<{
   requirementConfig: Prisma.InputJsonObject;
   xpReward: number;
 }> = [
+  // Daily quests (Phase 2 of the tryarise-inspired update): a short checklist
+  // that resets at the user's local midnight.
+  {
+    key: "daily-1-workout",
+    name: "Show Up",
+    description: "Complete a workout today.",
+    period: "DAILY",
+    requirementType: "WORKOUT_COUNT",
+    requirementConfig: { target: 1 },
+    xpReward: 30,
+  },
+  {
+    key: "daily-1-pr",
+    name: "Beat Yesterday",
+    description: "Set a personal record today.",
+    period: "DAILY",
+    requirementType: "PR_COUNT",
+    requirementConfig: { target: 1 },
+    xpReward: 40,
+  },
+  {
+    key: "daily-mobility",
+    name: "Loosen Up",
+    description: "Include a mobility exercise in a workout today.",
+    period: "DAILY",
+    requirementType: "CATEGORY_WORKOUT_COUNT",
+    requirementConfig: { target: 1, category: "MOBILITY" },
+    xpReward: 25,
+  },
   {
     key: "weekly-3-workouts",
     name: "Consistent Effort",

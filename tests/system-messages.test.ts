@@ -53,3 +53,27 @@ test("current streak: alive today or yesterday, ended after a missed day", () =>
   assert.equal(currentStreak({ streakCount: 2, lastStreakDate: "2026-12-31" }, "2027-01-01"), 2);
   assert.equal(currentStreak({ streakCount: 0, lastStreakDate: null }, "2026-12-26"), 0);
 });
+
+import { readFileSync } from "node:fs";
+import { WORKOUT_LIBRARY, gradeForDifficulty, getLibraryWorkout } from "@/config/workout-library";
+test("library: grades from average difficulty", () => {
+  assert.equal(gradeForDifficulty(1), "E");
+  assert.equal(gradeForDifficulty(1.67), "D");
+  assert.equal(gradeForDifficulty(3), "C");
+  assert.equal(gradeForDifficulty(3.5), "B");
+  assert.equal(gradeForDifficulty(5), "A");
+});
+test("library: every template uses seeded exercises, unique keys, valid targets", () => {
+  const seed = readFileSync("prisma/seed.ts", "utf8");
+  const keys = new Set<string>();
+  for (const w of WORKOUT_LIBRARY) {
+    assert.ok(!keys.has(w.key), `duplicate key ${w.key}`);
+    keys.add(w.key);
+    assert.ok(w.exercises.length > 0);
+    for (const e of w.exercises) {
+      assert.ok(seed.includes(`name: ${JSON.stringify(e.exercise)}`) || seed.includes(`name: "${e.exercise}"`), `${e.exercise} not seeded`);
+      assert.ok(e.sets >= 1 && e.sets <= 20 && e.repsMin >= 1 && e.repsMin <= e.repsMax && e.repsMax <= 200);
+    }
+  }
+  assert.equal(getLibraryWorkout("nope"), undefined);
+});

@@ -47,7 +47,8 @@ export default function SignupPage() {
       return;
     }
 
-    router.push("/dashboard");
+    // New accounts start with the short welcome guide.
+    router.push("/welcome");
     router.refresh();
   }
 
