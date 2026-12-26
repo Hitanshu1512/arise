@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0A0E1A">
+<title>ARISE · Offline</title>
+<style>
+  html,body{height:100%;margin:0}
+  body{display:flex;align-items:center;justify-content:center;background:#0A0E1A;color:#F1F3F8;
+       font-family:system-ui,-apple-system,"Segoe UI",sans-serif;text-align:center;padding:24px;box-sizing:border-box}
+  .k{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:#7C5CFF;margin:16px 0 4px}
+  p{margin:0 0 20px;color:#8E96B0;max-width:320px}
+  button{background:#E8B04B;color:#0A0E1A;border:0;border-radius:8px;padding:12px 20px;font-weight:600;font-size:15px;cursor:pointer}
+</style>
+</head>
+<body>
+  <main>
+    <img src="/icon-192.png" width="72" height="72" alt="">
+    <div class="k">Connection lost</div>
+    <p>You're offline. Sets you already logged are saved — reconnect to keep going.</p>
+    <button onclick="location.reload()">Try again</button>
+  </main>
+</body>
+</html>

@@ -13,3 +13,18 @@ export const RANKS = [
 export function getRankForLevel(level: number) {
   return [...RANKS].reverse().find((rank) => level >= rank.minLevel) ?? RANKS[0];
 }
+
+export type Rank = (typeof RANKS)[number];
+
+/** The next rank above this level and how many levels away it is, or null at the top rank. */
+export function getNextRank(level: number): { rank: Rank; levelsToGo: number } | null {
+  const next = RANKS.find((rank) => rank.minLevel > level);
+  return next ? { rank: next, levelsToGo: next.minLevel - level } : null;
+}
+
+/** The rank reached by going from one level to another, or null if the rank didn't change. */
+export function rankReached(previousLevel: number, newLevel: number): Rank | null {
+  const before = getRankForLevel(previousLevel);
+  const after = getRankForLevel(newLevel);
+  return after.key !== before.key && newLevel > previousLevel ? after : null;
+}

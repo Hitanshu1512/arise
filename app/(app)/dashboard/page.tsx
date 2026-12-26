@@ -17,6 +17,10 @@ import { RecentPRsList } from "@/components/dashboard/RecentPRsList";
 import { RecentHistoryList } from "@/components/dashboard/RecentHistoryList";
 import { ErrorMessage } from "@/components/shared/ErrorMessage";
 import { xpRequiredForLevel } from "@/config/progression";
+import { NextRankLine } from "@/components/ascension/NextRankLine";
+import { SystemLine } from "@/components/shared/SystemLine";
+import { dashboardMessage } from "@/lib/system-messages";
+import { toLocalDateKey } from "@/lib/datetime";
 
 // The full Character Status dashboard — every section here is backed by a
 // real system built in Phases 1-6 (no placeholders). Hierarchy follows the
@@ -62,8 +66,17 @@ export default async function DashboardPage() {
     };
   });
 
+  const statusMessage = dashboardMessage({
+    hasCompletedWorkout: recentSessions.length > 0,
+    streakCount: character.streakCount,
+    lastStreakDate: character.lastStreakDate,
+    todayKey: toLocalDateKey(now, timeZone),
+  });
+
   return (
     <div className="flex flex-col gap-8">
+      <SystemLine message={statusMessage} />
+
       {/* Identity + momentum */}
       <section className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
         <div className="flex items-center gap-6">
@@ -73,6 +86,7 @@ export default async function DashboardPage() {
             <p className="font-data text-caption text-mist-400">
               {character.currentXP} / {xpToNextLevel} XP
             </p>
+            <NextRankLine level={character.level} />
             <Link href="/skills" className="mt-1 inline-block font-body text-caption text-ion-500 hover:text-mist-100">
               {skillPoints > 0
                 ? `${skillPoints} skill point${skillPoints === 1 ? "" : "s"} to spend →`

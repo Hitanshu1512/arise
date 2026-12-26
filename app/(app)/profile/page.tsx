@@ -4,6 +4,8 @@ import { authOptions } from "@/lib/auth";
 import { getUserProfileSummary } from "@/services/characterService";
 import { ErrorMessage } from "@/components/shared/ErrorMessage";
 import { AscensionRing } from "@/components/ascension/AscensionRing";
+import { NextRankLine } from "@/components/ascension/NextRankLine";
+import { InstallAppButton } from "@/components/profile/InstallAppButton";
 import { StreakBadge } from "@/components/dashboard/StreakBadge";
 import { xpRequiredForLevel } from "@/config/progression";
 import { TimezoneSelect } from "@/components/profile/TimezoneSelect";
@@ -41,12 +43,16 @@ export default async function ProfilePage() {
         <div className="flex flex-col gap-1">
           <p className="font-display text-display-md text-mist-100">{user.username}</p>
           <p className="font-body text-body-sm text-gold-500">{character.title}</p>
+          <NextRankLine level={character.level} />
           <p className="font-body text-body-sm text-mist-400">{user.email}</p>
           <p className="font-body text-caption text-mist-600">
             Member since {formatDate(user.createdAt, timeZone, "monthYear")}
           </p>
           <div className="mt-2">
             <StreakBadge streakCount={character.streakCount} longestStreak={character.longestStreak} />
+          </div>
+          <div className="mt-2">
+            <InstallAppButton />
           </div>
         </div>
       </section>

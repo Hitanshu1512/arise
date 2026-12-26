@@ -2,6 +2,9 @@ import { Badge } from "@/components/ui/badge";
 import { AscensionRing } from "@/components/ascension/AscensionRing";
 import { enumToLabel, prMetricLabel, formatPRValue, formatDuration } from "@/lib/format";
 import { formatDate } from "@/lib/datetime";
+import { rankReached } from "@/components/ascension/rank";
+import { summaryHeadline } from "@/lib/system-messages";
+import { SystemLine } from "@/components/shared/SystemLine";
 
 interface SessionSummaryProps {
   workoutName: string;
@@ -23,6 +26,7 @@ interface SessionSummaryProps {
     xpEarned: number;
     skillBonusXP: number;
     totalXpEarned: number;
+    previousLevel: number;
     newLevel: number;
     leveledUp: boolean;
     currentXP: number;
@@ -47,6 +51,17 @@ export function SessionSummary({
   progression,
 }: SessionSummaryProps) {
   const durationLabel = formatDuration(durationSeconds);
+  const newRank = progression ? rankReached(progression.previousLevel, progression.newLevel) : null;
+  const headline = progression
+    ? summaryHeadline({
+        seed: `${workoutName}|${startedAt}`,
+        rankReachedName: newRank?.name ?? null,
+        leveledUp: progression.leveledUp,
+        newLevel: progression.newLevel,
+        isFirstWorkout: progression.unlockedAchievements.some((a) => a.key === "first-workout"),
+        streakCount: progression.streak?.current ?? null,
+      })
+    : null;
   const improvements = personalRecords.filter((pr) => !pr.isBaseline);
   const baselinesByExercise = Object.entries(
     personalRecords
@@ -66,7 +81,7 @@ export function SessionSummary({
 
       {progression && (
         <div className="flex flex-col items-center gap-4 rounded-card border border-gold-500/40 bg-void-900 p-6 text-center">
-          <p className="font-body text-caption uppercase tracking-wide text-mist-400">Workout Complete</p>
+          {headline && <SystemLine message={headline} align="center" />}
           <p className="font-display text-display-xl text-gold-500">+{progression.totalXpEarned} XP</p>
           {progression.totalXpEarned !== progression.xpEarned && (
             <p className="font-body text-caption text-mist-400">
@@ -88,6 +103,15 @@ export function SessionSummary({
           )}
           {progression.leveledUp && (
             <Badge variant="gold">Level Up! Now Level {progression.newLevel}</Badge>
+          )}
+          {newRank && (
+            <span
+              className="rounded-full border px-3 py-1 font-body text-caption uppercase tracking-wide"
+              style={{ color: newRank.color, borderColor: newRank.color }}
+              data-testid="rank-up"
+            >
+              New rank: {newRank.name}
+            </span>
           )}
           <div className="flex items-center gap-4">
             <AscensionRing
