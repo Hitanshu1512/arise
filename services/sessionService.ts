@@ -2,6 +2,15 @@ import { db } from "@/lib/db";
 import type { LogSetInput, UpdateSetInput } from "@/lib/validation/session";
 import type { SessionStatus } from "@prisma/client";
 
+export const REPS_REQUIRED_MESSAGE = "Enter reps before marking a set done.";
+
+/** Thrown when a set change breaks a rule the client should show to the user. */
+export class SetValidationError extends Error {}
+
+function hasReps(reps: number | null | undefined): boolean {
+  return typeof reps === "number" && reps >= 1;
+}
+
 const SESSION_INCLUDE = {
   exercises: {
     include: { exercise: true, sets: { orderBy: { setNumber: "asc" as const } } },
@@ -108,24 +117,33 @@ export async function logSet(userId: string, sessionId: string, input: LogSetInp
   });
   if (!sessionExercise || sessionExercise.sessionId !== sessionId) return null;
 
+  // A set only counts as done once it has reps — an empty ticked set
+  // would still earn the per-set base XP.
+  if (input.completed && !hasReps(input.reps)) throw new SetValidationError(REPS_REQUIRED_MESSAGE);
+
   // Next number = highest existing + 1 (not the count): after deleting a
   // middle set, a count-based number would duplicate an existing one.
-  const last = await db.setEntry.aggregate({
-    _max: { setNumber: true },
-    where: { sessionExerciseId: input.sessionExerciseId },
-  });
-  const nextSetNumber = (last._max.setNumber ?? 0) + 1;
+  // The SessionExercise row is locked first so two quick "Add set" taps are
+  // numbered one after the other instead of both reading the same max.
+  return db.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT id FROM "SessionExercise" WHERE id = ${input.sessionExerciseId} FOR UPDATE`;
+    const last = await tx.setEntry.aggregate({
+      _max: { setNumber: true },
+      where: { sessionExerciseId: input.sessionExerciseId },
+    });
+    const nextSetNumber = (last._max.setNumber ?? 0) + 1;
 
-  return db.setEntry.create({
-    data: {
-      sessionExerciseId: input.sessionExerciseId,
-      setNumber: nextSetNumber,
-      weight: input.weight,
-      reps: input.reps,
-      rpe: input.rpe,
-      completed: input.completed ?? false,
-      completedAt: input.completed ? new Date() : null,
-    },
+    return tx.setEntry.create({
+      data: {
+        sessionExerciseId: input.sessionExerciseId,
+        setNumber: nextSetNumber,
+        weight: input.weight,
+        reps: input.reps,
+        rpe: input.rpe,
+        completed: input.completed ?? false,
+        completedAt: input.completed ? new Date() : null,
+      },
+    });
   });
 }
 
@@ -141,6 +159,12 @@ export async function updateSet(userId: string, sessionId: string, setId: string
   // Same rationale as logSet — editing sets after the session's rewards
   // were already calculated would let history drift from what was awarded.
   if (set.sessionExercise.session.status !== "ACTIVE") return null;
+
+  // Check the set as it will be after this update, so clearing the reps of a
+  // done set is refused too (the set row un-ticks it in the same request).
+  const finalCompleted = input.completed ?? set.completed;
+  const finalReps = input.reps !== undefined ? input.reps : set.reps;
+  if (finalCompleted && !hasReps(finalReps)) throw new SetValidationError(REPS_REQUIRED_MESSAGE);
 
   return db.setEntry.update({
     where: { id: setId },

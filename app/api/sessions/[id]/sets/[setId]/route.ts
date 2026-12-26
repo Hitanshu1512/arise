@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { updateSetSchema } from "@/lib/validation/session";
-import { updateSet, deleteSet } from "@/services/sessionService";
+import { SetValidationError, updateSet, deleteSet } from "@/services/sessionService";
 
 export async function PATCH(req: Request, { params }: { params: { id: string; setId: string } }) {
   const session = await getServerSession(authOptions);
@@ -15,7 +15,13 @@ export async function PATCH(req: Request, { params }: { params: { id: string; se
     return NextResponse.json({ error: parsed.error.flatten().fieldErrors }, { status: 400 });
   }
 
-  const set = await updateSet(userId, params.id, params.setId, parsed.data);
+  let set;
+  try {
+    set = await updateSet(userId, params.id, params.setId, parsed.data);
+  } catch (err) {
+    if (err instanceof SetValidationError) return NextResponse.json({ error: err.message }, { status: 400 });
+    throw err;
+  }
   if (!set) return NextResponse.json({ error: "Set not found" }, { status: 404 });
 
   return NextResponse.json(set);

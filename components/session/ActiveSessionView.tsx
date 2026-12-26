@@ -84,7 +84,8 @@ export function ActiveSessionView({ sessionId, workoutName, startedAt, exercises
     });
 
     if (!res.ok) {
-      setError("A set failed to save — check your connection.");
+      const body = res.status === 400 ? await res.json().catch(() => null) : null;
+      setError(typeof body?.error === "string" ? body.error : "A set failed to save — check your connection.");
     }
   }
 

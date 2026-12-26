@@ -33,9 +33,21 @@ export function SetRow({ set, onUpdate, onDelete }: SetRowProps) {
   }
 
   function commitReps() {
-    const value = reps === "" ? undefined : Number(reps);
-    onUpdate(set.id, { reps: value ?? null });
+    const value = reps === "" ? null : Number(reps);
+    const hasReps = value !== null && value >= 1;
+    // A done set needs reps: clearing them un-ticks the set in the same save.
+    onUpdate(set.id, set.completed && !hasReps ? { reps: value, completed: false } : { reps: value });
   }
+
+  // Ticking sends the typed values with it: the blur save of the reps input
+  // and this click go out together, and the tick may reach the server first.
+  function typedValues() {
+    return { weight: weight === "" ? null : Number(weight), reps: reps === "" ? null : Number(reps) };
+  }
+
+  // Reps typed but not yet saved still count, so tapping the tick right after
+  // typing works (the input saves on blur, which fires before the click).
+  const canComplete = Number(reps) >= 1;
 
   return (
     <div className={`flex items-center gap-2 rounded-button border px-2 py-2 ${set.completed ? "border-verdant-500/40 bg-verdant-500/5" : "border-void-700"}`}>
@@ -63,11 +75,13 @@ export function SetRow({ set, onUpdate, onDelete }: SetRowProps) {
 
       <button
         type="button"
-        onClick={() => onUpdate(set.id, { completed: !set.completed })}
-        className={`ml-auto flex h-10 w-10 shrink-0 items-center justify-center rounded-button border text-lg ${
+        onClick={() => onUpdate(set.id, set.completed ? { completed: false } : { completed: true, ...typedValues() })}
+        disabled={!set.completed && !canComplete}
+        title={!set.completed && !canComplete ? "Enter reps first" : undefined}
+        className={`ml-auto flex h-10 w-10 shrink-0 items-center justify-center rounded-button border text-lg disabled:cursor-not-allowed disabled:opacity-40 ${
           set.completed ? "border-verdant-500 bg-verdant-500/20 text-verdant-500" : "border-void-700 text-mist-400"
         }`}
-        aria-label={set.completed ? "Mark set incomplete" : "Mark set complete"}
+        aria-label={set.completed ? "Mark set incomplete" : canComplete ? "Mark set complete" : "Enter reps to mark set complete"}
       >
         {set.completed ? "✓" : ""}
       </button>
