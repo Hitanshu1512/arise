@@ -1,0 +1,28 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-void-950 text-mist-100 font-body antialiased;
+  }
+}
+
+/* Skeleton shimmer — used by components/shared/Skeleton.tsx.
+   Slow (1.5s) and low-opacity per the design doc's loading-state spec —
+   deliberately subtler than most component libraries' default shimmer. */
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.animate-shimmer {
+  background-size: 200% 100%;
+  animation: shimmer 1.5s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-shimmer {
+    animation: none;
+  }
+}

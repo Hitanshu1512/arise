@@ -1,0 +1,513 @@
+// ARISE — Phase 1 schema
+// Only the models needed for foundation + auth + basic exercise/workout browsing.
+// XP transactions, quests, achievements, streaks, PRs are added in later phases
+// (see the architecture doc, section 4) — not modeled here yet so we don't ship
+// unused/half-wired tables.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// --- Auth (NextAuth / Auth.js Prisma adapter shape) ---
+
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  passwordHash  String?
+  username      String    @unique
+  emailVerified DateTime?
+  image         String?
+  timezone      String    @default("Asia/Kolkata") // IANA name; decides streak days and daily/weekly quest windows
+  createdAt     DateTime  @default(now())
+
+  accounts         Account[]
+  sessions         Session[]
+  characterProfile CharacterProfile?
+  workouts         Workout[]
+  createdExercises Exercise[]
+  workoutSessions  WorkoutSession[]
+  xpTransactions   XPTransaction[]
+  personalRecords  PersonalRecord[]
+  userQuests       UserQuest[]
+  userAchievements UserAchievement[]
+  userSkills       UserSkill[]
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+// --- Character ---
+
+model CharacterProfile {
+  id             String   @id @default(cuid())
+  userId         String   @unique
+  level          Int      @default(1)
+  currentXP      Int      @default(0)
+  lifetimeXP     Int      @default(0) // authoritative — level/currentXP are always derived from this, never patched independently
+  title          String   @default("Novice")
+  streakCount    Int      @default(0)
+  longestStreak  Int      @default(0)
+  lastStreakDate String? // UTC date key "YYYY-MM-DD" of the last qualifying workout — see streakEngine.ts
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  user  User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  stats CharacterStat[]
+}
+
+model Stat {
+  id          String  @id @default(cuid())
+  key         String  @unique // e.g. "strength", "endurance"
+  name        String // display name, e.g. "Strength"
+  description String?
+
+  characterStats CharacterStat[]
+}
+
+model CharacterStat {
+  id                 String @id @default(cuid())
+  characterProfileId String
+  statId             String
+  value              Int    @default(0)
+
+  characterProfile CharacterProfile @relation(fields: [characterProfileId], references: [id], onDelete: Cascade)
+  stat             Stat             @relation(fields: [statId], references: [id], onDelete: Cascade)
+
+  @@unique([characterProfileId, statId])
+}
+
+// --- Exercises ---
+
+enum ExerciseCategory {
+  STRENGTH
+  CARDIO
+  MOBILITY
+}
+
+// Closed vocabulary for filtering — replaces the original free-text fields.
+// Free text let seed data drift ("Legs" vs "Posterior Chain" vs "Full Body")
+// in a way that would only get more expensive to clean up as the library
+// grows; fixing it now while the table is still small/seed-only is cheap.
+enum MuscleGroup {
+  CHEST
+  BACK
+  SHOULDERS
+  BICEPS
+  TRICEPS
+  FOREARMS
+  CORE
+  QUADS
+  HAMSTRINGS
+  GLUTES
+  CALVES
+  FULL_BODY
+}
+
+enum Equipment {
+  BARBELL
+  DUMBBELL
+  KETTLEBELL
+  MACHINE
+  CABLE
+  BODYWEIGHT
+  RESISTANCE_BAND
+  JUMP_ROPE
+  ROWER
+  NONE
+}
+
+model Exercise {
+  id                 String           @id @default(cuid())
+  name               String           @unique
+  category           ExerciseCategory
+  primaryMuscleGroup MuscleGroup
+  equipment          Equipment
+  difficulty         Int              @default(1) // 1-5
+  description        String?          @db.Text
+  statWeights        Json // e.g. { "strength": 0.7, "vitality": 0.3 } — used by the XP/stat engine in a later phase
+  isCustom           Boolean          @default(false)
+  createdByUserId    String?
+  createdBy          User?            @relation(fields: [createdByUserId], references: [id], onDelete: SetNull)
+
+  workoutExercises  WorkoutExercise[]
+  sessionExercises  SessionExercise[]
+  personalRecords   PersonalRecord[]
+
+  @@index([category])
+  @@index([primaryMuscleGroup])
+  @@index([equipment])
+}
+
+// --- Workouts (templates) ---
+
+model Workout {
+  id          String   @id @default(cuid())
+  userId      String
+  name        String
+  description String?
+  isTemplate  Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  user      User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  exercises WorkoutExercise[]
+  sessions  WorkoutSession[]
+}
+
+model WorkoutExercise {
+  id            String  @id @default(cuid())
+  workoutId     String
+  exerciseId    String
+  targetSets    Int?
+  targetRepsMin Int?
+  targetRepsMax Int?
+  targetWeight  Float?
+  notes         String?
+  order         Int     @default(0)
+
+  workout  Workout  @relation(fields: [workoutId], references: [id], onDelete: Cascade)
+  exercise Exercise @relation(fields: [exerciseId], references: [id], onDelete: Restrict)
+
+  @@index([workoutId])
+}
+
+// --- Workout Sessions (performed instances) ---
+//
+// Deliberately NOT built on top of WorkoutExercise. A session must survive
+// its source template being edited or deleted later, so WorkoutSession
+// snapshots the workout's name as a plain string, and SessionExercise
+// snapshots each exercise's target config at the moment the session started
+// — copied from WorkoutExercise, not referencing it. Only the underlying
+// Exercise (the stable library entry, e.g. "Bench Press") is referenced
+// directly, since that's not user-mutable per-workout state.
+
+enum SessionStatus {
+  ACTIVE
+  COMPLETED
+  CANCELLED
+}
+
+model WorkoutSession {
+  id          String        @id @default(cuid())
+  userId      String
+  workoutId   String?
+  workoutName String // snapshot — survives template rename/deletion
+  status      SessionStatus @default(ACTIVE)
+  startedAt   DateTime      @default(now())
+  completedAt DateTime?
+  notes       String?       @db.Text
+
+  user      User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  workout   Workout?          @relation(fields: [workoutId], references: [id], onDelete: SetNull)
+  exercises SessionExercise[]
+  personalRecords PersonalRecord[]
+
+  @@index([userId, status])
+  @@index([userId, completedAt])
+}
+
+model SessionExercise {
+  id            String  @id @default(cuid())
+  sessionId     String
+  exerciseId    String
+  order         Int     @default(0)
+  targetSets    Int?
+  targetRepsMin Int?
+  targetRepsMax Int?
+  targetWeight  Float?
+  notes         String?
+
+  session  WorkoutSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  exercise Exercise       @relation(fields: [exerciseId], references: [id], onDelete: Restrict)
+  sets     SetEntry[]
+
+  @@index([sessionId])
+  @@index([exerciseId])
+}
+
+model SetEntry {
+  id                String    @id @default(cuid())
+  sessionExerciseId String
+  setNumber         Int
+  weight            Float?
+  reps              Int?
+  rpe               Int? // 1-10, optional
+  completed         Boolean   @default(false)
+  completedAt       DateTime?
+
+  sessionExercise SessionExercise @relation(fields: [sessionExerciseId], references: [id], onDelete: Cascade)
+  personalRecords PersonalRecord[]
+
+  @@index([sessionExerciseId])
+}
+
+// --- Progression (XP/stat awards) ---
+//
+// XPTransaction is both the audit log AND the idempotency mechanism: the
+// @@unique([source, sourceId]) constraint guarantees a given WorkoutSession
+// can only ever produce one XP award, even under concurrent duplicate
+// completion requests (see services/progressionService.ts).
+
+enum XPSource {
+  WORKOUT_COMPLETION
+  QUEST_COMPLETION
+  ACHIEVEMENT_UNLOCK
+}
+
+model XPTransaction {
+  id        String   @id @default(cuid())
+  userId    String
+  amount    Int
+  source    XPSource
+  sourceId  String // e.g. WorkoutSession.id
+  statGains Json // { strength: 12, endurance: 4, ... } — snapshot for audit/debug
+  skillBonus Int     @default(0) // part of amount that came from Skill Tree XP bonuses (already included in amount)
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([source, sourceId])
+  @@index([userId])
+}
+
+// --- Personal Records ---
+//
+// Append-only, same philosophy as XPTransaction: each row is one achieved
+// record, never updated in place. "Current PR" for a given
+// (userId, exerciseId, metricType) is just the latest row — history is
+// free, no separate history table needed. The @@unique constraint below
+// is the idempotency guarantee, matching the XPTransaction pattern.
+//
+// Only metrics the current SetEntry data actually supports are modeled —
+// no duration/distance/pace fields exist on SetEntry yet, so time/distance
+// PRs aren't implemented (see progressionEngine.ts for the detection logic).
+
+enum PRMetricType {
+  MAX_WEIGHT
+  MAX_REPS
+  MAX_VOLUME // best single-set weight * reps
+  ESTIMATED_1RM // Epley formula: weight * (1 + reps / 30)
+}
+
+model PersonalRecord {
+  id         String       @id @default(cuid())
+  userId     String
+  exerciseId String
+  metricType PRMetricType
+  value      Float
+  sessionId  String
+  setEntryId String?
+  isBaseline Boolean      @default(false) // first-ever value for this exercise+metric: the starting record, not an improvement
+  achievedAt DateTime     @default(now())
+
+  user       User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  exercise   Exercise       @relation(fields: [exerciseId], references: [id], onDelete: Cascade)
+  session    WorkoutSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  setEntry   SetEntry?      @relation(fields: [setEntryId], references: [id], onDelete: SetNull)
+
+  @@unique([sessionId, exerciseId, metricType])
+  @@index([userId, exerciseId, metricType, achievedAt])
+}
+
+// --- Quests & Achievements (Phase 6) ---
+//
+// Both use the same generic evaluation mechanism: a definition row carries
+// a requirementType + requirementConfig (JSON), and gamificationService
+// interprets the type generically (a count query or a direct signal value)
+// rather than having per-quest/per-achievement code. New content is added
+// as data rows, not new code.
+
+enum RequirementType {
+  WORKOUT_COUNT
+  CATEGORY_WORKOUT_COUNT
+  MUSCLE_GROUP_WORKOUT_COUNT
+  PR_COUNT
+  STREAK_LENGTH
+  LEVEL_REACHED
+}
+
+enum QuestPeriod {
+  DAILY
+  WEEKLY
+}
+
+enum UserQuestStatus {
+  IN_PROGRESS
+  COMPLETED
+}
+
+// Global, shared across all users — NOT duplicated per user. UserQuest
+// below is the lightweight per-user-per-period progress row.
+model QuestDefinition {
+  id                String      @id @default(cuid())
+  key               String      @unique
+  name              String
+  description       String
+  period            QuestPeriod
+  requirementType    RequirementType
+  requirementConfig Json // e.g. { "target": 5 } or { "target": 3, "category": "STRENGTH" }
+  xpReward          Int
+  statRewards       Json? // optional, same shape as XPTransaction.statGains
+  isActive          Boolean     @default(true)
+
+  userQuests UserQuest[]
+}
+
+// One row per user, per quest, per period instance — created lazily on
+// first evaluation within that period (no pre-generation, no cron). A new
+// period naturally produces a new row via a new periodStart, which is what
+// makes recurring quests "reset" without any scheduling logic.
+model UserQuest {
+  id                String          @id @default(cuid())
+  userId            String
+  questDefinitionId String
+  periodStart       DateTime
+  periodEnd         DateTime
+  progress          Int             @default(0)
+  target            Int // snapshot of the target at instantiation time
+  status            UserQuestStatus @default(IN_PROGRESS)
+  completedAt       DateTime?
+  rewardGranted     Boolean         @default(false)
+  triggeredBySessionId String? // which WorkoutSession's completion pushed this over the line — lets a session summary or history view later show "this session completed this quest"
+
+  user            User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  questDefinition QuestDefinition @relation(fields: [questDefinitionId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, questDefinitionId, periodStart])
+}
+
+enum AchievementCategory {
+  WORKOUT
+  STREAK
+  PR
+  PROGRESSION
+}
+
+model AchievementDefinition {
+  id                String              @id @default(cuid())
+  key               String              @unique
+  name              String
+  description       String
+  category          AchievementCategory
+  requirementType    RequirementType
+  requirementConfig Json
+  xpReward          Int                 @default(0)
+  iconKey           String? // identifier only — no icon asset system yet
+  isHidden          Boolean             @default(false)
+
+  userAchievements UserAchievement[]
+}
+
+// unlockedAt is set exactly once and never cleared — the
+// @@unique constraint plus "only update if unlockedAt IS NULL" (see
+// gamificationService) is the idempotency guarantee.
+model UserAchievement {
+  id                      String    @id @default(cuid())
+  userId                  String
+  achievementDefinitionId String
+  progress                Int       @default(0)
+  unlockedAt              DateTime?
+  rewardGranted           Boolean   @default(false)
+  triggeredBySessionId    String?
+
+  user                  User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  achievementDefinition AchievementDefinition @relation(fields: [achievementDefinitionId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, achievementDefinitionId])
+}
+
+// --- Skill Trees (Phase 7) ---
+//
+// Same data-driven approach as quests/achievements: trees and nodes are
+// seeded rows, and services/skillEngine.ts interprets them generically.
+// One tree per core stat. A node unlocks when the user spends skill points
+// on it and meets its stat, level and prerequisite requirements. Skill
+// points are never stored: earned = f(level) (config/progression.ts), and
+// spent = sum of the costs of unlocked nodes, so the balance can't drift.
+// Unlocking a node grants its title, which the user can equip
+// (CharacterProfile.title). Nodes do not change the XP or stat formulas.
+
+model SkillTree {
+  id          String @id @default(cuid())
+  key         String @unique
+  statKey     String // Stat.key this tree grows with, e.g. "strength"
+  name        String
+  description String
+  order       Int    @default(0)
+
+  nodes SkillNode[]
+}
+
+model SkillNode {
+  id                String   @id @default(cuid())
+  key               String   @unique
+  treeId            String
+  name              String
+  description       String
+  tier              Int // 1 = root; drawn top to bottom
+  position          Int      @default(0) // left-to-right order within a tier
+  cost              Int // skill points spent to unlock
+  requiredStatValue Int      @default(0) // minimum value of the tree's stat
+  requiredLevel     Int      @default(1)
+  prerequisiteKeys  String[] // SkillNode.key values that must be unlocked first
+  titleReward       String // title the user can equip once unlocked
+
+  tree       SkillTree   @relation(fields: [treeId], references: [id], onDelete: Cascade)
+  userSkills UserSkill[]
+
+  @@index([treeId])
+}
+
+// One row per unlocked node. The unique constraint makes unlocking
+// idempotent: a repeated request can't spend points twice.
+model UserSkill {
+  id          String   @id @default(cuid())
+  userId      String
+  skillNodeId String
+  pointsSpent Int // snapshot of the node's cost when unlocked
+  unlockedAt  DateTime @default(now())
+
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  skillNode SkillNode @relation(fields: [skillNodeId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, skillNodeId])
+  @@index([userId])
+}
