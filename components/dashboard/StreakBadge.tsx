@@ -11,7 +11,7 @@ interface StreakBadgeProps {
 export function StreakBadge({ streakCount, longestStreak }: StreakBadgeProps) {
   return (
     <Badge variant={streakCount > 0 ? "gold" : "neutral"}>
-      {streakCount > 0 ? `🔥 ${streakCount} day streak` : "No streak yet"}
+      {streakCount > 0 ? `🔥 ${streakCount} day streak` : longestStreak ? "No active streak" : "No streak yet"}
       {longestStreak != null && longestStreak > streakCount ? ` · best ${longestStreak}` : ""}
     </Badge>
   );

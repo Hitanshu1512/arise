@@ -232,3 +232,15 @@ export function calculateStreakUpdate(previous: StreakState, workoutDateKey: str
     lastStreakDate: workoutDateKey,
   };
 }
+
+/**
+ * The streak to show right now. The stored count only changes when a workout
+ * is logged, so after a missed day it still holds the old run. A streak is
+ * alive if the last workout day was today or yesterday (local); otherwise it
+ * has ended and shows as 0. Display only: stored values are never changed.
+ */
+export function currentStreak(state: Pick<StreakState, "streakCount" | "lastStreakDate">, todayKey: string): number {
+  const { streakCount, lastStreakDate } = state;
+  if (!lastStreakDate) return 0;
+  return lastStreakDate === todayKey || lastStreakDate === addDaysToKey(todayKey, -1) ? streakCount : 0;
+}

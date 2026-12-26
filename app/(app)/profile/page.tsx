@@ -10,7 +10,8 @@ import { StreakBadge } from "@/components/dashboard/StreakBadge";
 import { xpRequiredForLevel } from "@/config/progression";
 import { TimezoneSelect } from "@/components/profile/TimezoneSelect";
 import { SignOutButton } from "@/components/shared/SignOutButton";
-import { formatDate, listTimeZones, DEFAULT_TIMEZONE } from "@/lib/datetime";
+import { formatDate, listTimeZones, DEFAULT_TIMEZONE, toLocalDateKey } from "@/lib/datetime";
+import { currentStreak } from "@/services/progressionEngine";
 
 // The account/character hub — where Dashboard is "what's happening now,"
 // Profile is "who I am and where everything lives." Links out to every
@@ -30,6 +31,7 @@ export default async function ProfilePage() {
   const character = user.characterProfile;
   const xpToNextLevel = xpRequiredForLevel(character.level);
   const timeZone = user.timezone || DEFAULT_TIMEZONE;
+  const streakNow = currentStreak(character, toLocalDateKey(new Date(), timeZone));
 
   return (
     <div className="flex flex-col gap-8">
@@ -49,7 +51,7 @@ export default async function ProfilePage() {
             Member since {formatDate(user.createdAt, timeZone, "monthYear")}
           </p>
           <div className="mt-2">
-            <StreakBadge streakCount={character.streakCount} longestStreak={character.longestStreak} />
+            <StreakBadge streakCount={streakNow} longestStreak={character.longestStreak} />
           </div>
           <div className="mt-2">
             <InstallAppButton />
@@ -68,7 +70,7 @@ export default async function ProfilePage() {
         </div>
         <div className="rounded-card border border-void-700 bg-void-900 p-4">
           <p className="font-body text-caption uppercase tracking-wide text-mist-400">Current Streak</p>
-          <p className="mt-1 font-data text-data-md text-mist-100">{character.streakCount}</p>
+          <p className="mt-1 font-data text-data-md text-mist-100">{streakNow}</p>
         </div>
         <div className="rounded-card border border-void-700 bg-void-900 p-4">
           <p className="font-body text-caption uppercase tracking-wide text-mist-400">Longest Streak</p>

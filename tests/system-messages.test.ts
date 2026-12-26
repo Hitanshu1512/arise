@@ -44,3 +44,12 @@ test("summary headline priority: rank > first > level > streak > default", () =>
   assert.equal(a.kicker, "Workout complete");
   assert.deepEqual(a, summaryHeadline({ ...base, seed: "Push|2026-12-26T10:00:00Z" })); // stable
 });
+
+import { currentStreak } from "@/services/progressionEngine";
+test("current streak: alive today or yesterday, ended after a missed day", () => {
+  assert.equal(currentStreak({ streakCount: 5, lastStreakDate: "2026-12-26" }, "2026-12-26"), 5);
+  assert.equal(currentStreak({ streakCount: 5, lastStreakDate: "2026-12-25" }, "2026-12-26"), 5);
+  assert.equal(currentStreak({ streakCount: 5, lastStreakDate: "2026-12-24" }, "2026-12-26"), 0);
+  assert.equal(currentStreak({ streakCount: 2, lastStreakDate: "2026-12-31" }, "2027-01-01"), 2);
+  assert.equal(currentStreak({ streakCount: 0, lastStreakDate: null }, "2026-12-26"), 0);
+});

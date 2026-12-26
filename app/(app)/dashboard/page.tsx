@@ -21,6 +21,7 @@ import { NextRankLine } from "@/components/ascension/NextRankLine";
 import { SystemLine } from "@/components/shared/SystemLine";
 import { dashboardMessage } from "@/lib/system-messages";
 import { toLocalDateKey } from "@/lib/datetime";
+import { currentStreak } from "@/services/progressionEngine";
 
 // The full Character Status dashboard — every section here is backed by a
 // real system built in Phases 1-6 (no placeholders). Hierarchy follows the
@@ -66,11 +67,13 @@ export default async function DashboardPage() {
     };
   });
 
+  const todayKey = toLocalDateKey(now, timeZone);
+  const streakNow = currentStreak(character, todayKey);
   const statusMessage = dashboardMessage({
     hasCompletedWorkout: recentSessions.length > 0,
     streakCount: character.streakCount,
     lastStreakDate: character.lastStreakDate,
-    todayKey: toLocalDateKey(now, timeZone),
+    todayKey,
   });
 
   return (
@@ -94,7 +97,7 @@ export default async function DashboardPage() {
             </Link>
           </div>
         </div>
-        <StreakBadge streakCount={character.streakCount} longestStreak={character.longestStreak} />
+        <StreakBadge streakCount={streakNow} longestStreak={character.longestStreak} />
       </section>
 
       {/* Today's actions */}
