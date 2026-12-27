@@ -26,3 +26,21 @@
     animation: none;
   }
 }
+
+/* Rank-up moment: the ring (or badge) swells once and settles, with a short
+   glow. Plays once per rank change; nothing loops. */
+@keyframes rank-reveal {
+  0% { transform: scale(0.92); filter: drop-shadow(0 0 0 rgba(232, 176, 75, 0)); }
+  45% { transform: scale(1.06); filter: drop-shadow(0 0 24px rgba(232, 176, 75, 0.55)); }
+  100% { transform: scale(1); filter: drop-shadow(0 0 0 rgba(232, 176, 75, 0)); }
+}
+
+.animate-rank-reveal {
+  animation: rank-reveal 900ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-rank-reveal {
+    animation: none;
+  }
+}

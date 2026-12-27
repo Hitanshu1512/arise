@@ -106,7 +106,7 @@ export function SessionSummary({
           )}
           {newRank && (
             <span
-              className="rounded-full border px-3 py-1 font-body text-caption uppercase tracking-wide"
+              className="animate-rank-reveal rounded-full border px-3 py-1 font-body text-caption uppercase tracking-wide"
               style={{ color: newRank.color, borderColor: newRank.color }}
               data-testid="rank-up"
             >
