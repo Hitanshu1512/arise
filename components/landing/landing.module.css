@@ -1,0 +1,106 @@
+/* Landing page only. Motion here either answers a scroll/press or is slow
+   ambience in the hero; every animation stops under reduced motion. */
+
+.heroGlow {
+  background:
+    radial-gradient(60% 55% at 72% 45%, rgba(124, 92, 255, 0.28), transparent 70%),
+    radial-gradient(35% 35% at 75% 55%, rgba(232, 176, 75, 0.14), transparent 70%),
+    radial-gradient(50% 60% at 10% 0%, rgba(56, 189, 248, 0.10), transparent 70%);
+}
+
+/* Perspective grid floor under the hero. */
+.gridFloor {
+  position: absolute;
+  inset: auto -20% -10% -20%;
+  height: 55%;
+  background-image:
+    linear-gradient(rgba(124, 92, 255, 0.22) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(124, 92, 255, 0.22) 1px, transparent 1px);
+  background-size: 64px 64px;
+  transform: perspective(600px) rotateX(62deg);
+  transform-origin: center top;
+  mask-image: linear-gradient(to bottom, transparent, black 25%, black 55%, transparent);
+  animation: gridDrift 14s linear infinite;
+}
+@keyframes gridDrift {
+  from { background-position: 0 0, 0 0; }
+  to { background-position: 0 64px, 0 0; }
+}
+
+/* Headline: the whole line carries a slow sheen, like light moving over metal. */
+.sheen {
+  background: linear-gradient(100deg, #f1f3f8 0%, #f1f3f8 38%, #c9b8ff 48%, #ffe2a6 52%, #f1f3f8 62%, #f1f3f8 100%);
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: sheen 7s ease-in-out infinite;
+}
+@keyframes sheen {
+  0%, 20% { background-position: 100% 0; }
+  60%, 100% { background-position: 0% 0; }
+}
+
+/* Rings orbiting the demo card. */
+.orbit { animation: spin 70s linear infinite; transform-origin: center; }
+.orbitReverse { animation: spin 110s linear infinite reverse; transform-origin: center; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Notifications that pop in around the hero. */
+.toast {
+  animation: toastLife 4.2s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes toastLife {
+  0% { opacity: 0; transform: translateY(8px) scale(0.96); }
+  10%, 80% { opacity: 1; transform: translateY(0) scale(1); }
+  100% { opacity: 0; transform: translateY(-10px) scale(0.98); }
+}
+
+/* Ticker */
+.tickerTrack { display: flex; width: max-content; animation: ticker 40s linear infinite; }
+.ticker:hover .tickerTrack { animation-play-state: paused; }
+@keyframes ticker { to { transform: translateX(-50%); } }
+
+/* Stat bars fill when their card scrolls into view. */
+.bar { transition: width 1.2s cubic-bezier(0.2, 0.8, 0.2, 1); }
+
+/* Rank ladder line draws across, emblems light up in turn. */
+.ladderLine { transition: stroke-dashoffset 1.8s cubic-bezier(0.4, 0, 0.2, 1); }
+.emblem { transition: opacity 0.5s ease, transform 0.5s ease, filter 0.5s ease; }
+
+/* Feature mini-illustrations (looping only while visible). */
+.tick { animation: tickIn 3.6s ease-in-out infinite both; }
+@keyframes tickIn {
+  0%, 15% { stroke-dashoffset: 24; opacity: 0.2; }
+  30%, 85% { stroke-dashoffset: 0; opacity: 1; }
+  100% { stroke-dashoffset: 24; opacity: 0.2; }
+}
+.drawLine { stroke-dasharray: 300; animation: draw 4s ease-in-out infinite both; }
+@keyframes draw {
+  0% { stroke-dashoffset: 300; }
+  55%, 85% { stroke-dashoffset: 0; }
+  100% { stroke-dashoffset: 300; }
+}
+.pop { animation: pop 4s ease-in-out infinite both; }
+@keyframes pop {
+  0%, 50% { opacity: 0; transform: scale(0.6); }
+  60%, 85% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(0.9); }
+}
+.nodeGlow { animation: nodeGlow 3s ease-in-out infinite both; }
+@keyframes nodeGlow {
+  0%, 100% { fill: #1a2038; }
+  40%, 70% { fill: #7c5cff; }
+}
+.flame { animation: flame 1.6s ease-in-out infinite alternate; transform-origin: center bottom; }
+@keyframes flame { from { transform: scaleY(0.92); } to { transform: scaleY(1.08); } }
+.paused * { animation-play-state: paused !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  .gridFloor, .sheen, .orbit, .orbitReverse, .tickerTrack, .tick, .drawLine, .pop, .nodeGlow, .flame { animation: none !important; }
+  .toast { animation: none; opacity: 1; }
+  .bar, .ladderLine, .emblem { transition: none; }
+  .tick { stroke-dashoffset: 0; opacity: 1; }
+  .drawLine { stroke-dashoffset: 0; }
+  .pop { opacity: 1; }
+}

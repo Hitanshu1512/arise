@@ -3,8 +3,19 @@ import { getServerSession } from "next-auth";
 import { redirect } from "next/navigation";
 import { authOptions } from "@/lib/auth";
 import { APP_NAME } from "@/lib/brand";
-import { RANKS } from "@/components/ascension/rank";
 import { LevelUpDemo } from "@/components/landing/LevelUpDemo";
+import { HeroParticles } from "@/components/landing/HeroParticles";
+import { HeroToasts } from "@/components/landing/HeroToasts";
+import { Ticker } from "@/components/landing/Ticker";
+import { ClimbSection } from "@/components/landing/ClimbSection";
+import { RankLadder } from "@/components/landing/RankLadder";
+import { FeatureShowcase } from "@/components/landing/FeatureShowcase";
+import styles from "@/components/landing/landing.module.css";
+
+const primaryCta =
+  "inline-flex h-12 items-center rounded-button bg-gold-500 px-6 font-body font-semibold text-void-950 shadow-[0_0_32px_rgba(232,176,75,0.35)] transition-shadow hover:shadow-[0_0_44px_rgba(232,176,75,0.55)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ion-500";
+const secondaryCta =
+  "inline-flex h-12 items-center rounded-button border border-void-700 bg-void-950/60 px-6 font-body font-semibold text-mist-100 backdrop-blur hover:border-mist-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ion-500";
 
 // Public landing page. Signed-in users go straight to their dashboard.
 export default async function HomePage() {
@@ -12,146 +23,118 @@ export default async function HomePage() {
   if (session?.user) redirect("/dashboard");
 
   return (
-    <div className="min-h-screen bg-void-950 text-mist-100">
-      <header className="mx-auto flex max-w-6xl items-center justify-between px-6 py-6">
-        <span className="font-display text-display-md tracking-wide">{APP_NAME}</span>
-        <Link
-          href="/login"
-          className="rounded-button px-3 py-2 font-body text-body-sm text-mist-400 hover:text-mist-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ion-500"
-        >
-          Sign in
-        </Link>
-      </header>
+    <div className="min-h-screen overflow-x-hidden bg-void-950 text-mist-100">
+      {/* Hero: an animated scene, the claim on the left, the live proof on the right. */}
+      <section className="relative isolate overflow-hidden">
+        <div aria-hidden="true" className={`absolute inset-0 -z-10 ${styles.heroGlow}`} />
+        <div aria-hidden="true" className={`-z-10 ${styles.gridFloor}`} />
+        <div className="absolute inset-0 -z-10">
+          <HeroParticles />
+        </div>
 
-      <main>
-        {/* Hero: the claim on the left, the proof on the right — press the button and watch it happen. */}
-        <section className="relative overflow-hidden">
-          <RingBackdrop />
-          <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-6 pb-20 pt-8 md:grid-cols-[1.1fr_1fr] md:pt-16">
-            <div className="flex flex-col gap-6">
-              <h1 className="max-w-[15ch] font-display [text-wrap:balance] text-[2.75rem] leading-[1.02] md:text-[4.25rem]">
-                Every set you log moves you up a level.
-              </h1>
-              <p className="max-w-[46ch] font-body text-body-md text-mist-400 md:text-lg">
-                {APP_NAME} turns your workouts into XP, levels and ranks. Log sets as you train, watch four stats grow,
-                and climb from E-Rank to S-Rank. Free, in your browser.
-              </p>
-              <div className="flex flex-wrap gap-3">
-                <Link
-                  href="/signup"
-                  className="inline-flex h-12 items-center rounded-button bg-gold-500 px-6 font-body font-semibold text-void-950 hover:bg-gold-500/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ion-500"
-                >
-                  Create your character
-                </Link>
-                <Link
-                  href="/login"
-                  className="inline-flex h-12 items-center rounded-button border border-void-700 px-6 font-body font-semibold text-mist-100 hover:border-mist-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ion-500"
-                >
-                  Sign in
-                </Link>
-              </div>
+        <header className="mx-auto flex max-w-6xl items-center justify-between px-6 py-6">
+          <span className="flex items-center gap-3 font-display text-display-md tracking-wide">
+            <svg aria-hidden="true" width="28" height="28" viewBox="0 0 28 28">
+              <circle cx="14" cy="14" r="11" fill="none" stroke="#1A2038" strokeWidth="3" />
+              <path d="M14 3 A11 11 0 1 1 3.5 17" fill="none" stroke="#E8B04B" strokeWidth="3" strokeLinecap="round" />
+              <path d="M9.5 16 L14 11.5 L18.5 16" fill="none" stroke="#7C5CFF" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+            {APP_NAME}
+          </span>
+          <Link href="/login" className="rounded-button px-3 py-2 font-body text-body-sm text-mist-400 hover:text-mist-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ion-500">
+            Sign in
+          </Link>
+        </header>
+
+        <div className="mx-auto grid max-w-6xl items-center gap-14 px-6 pb-24 pt-6 md:min-h-[78vh] md:grid-cols-[1.1fr_1fr] md:pt-10">
+          <div className="flex flex-col gap-7">
+            <h1 className={`max-w-[15ch] font-display text-[2.9rem] leading-[1.0] [text-wrap:balance] md:text-[4.6rem] ${styles.sheen}`}>
+              Every set you log moves you up a level.
+            </h1>
+            <p className="max-w-[46ch] font-body text-body-md text-mist-400 md:text-lg">
+              {APP_NAME} turns your workouts into XP, levels and ranks. Log sets as you train, watch four stats grow, and
+              climb from E-Rank to S-Rank. Free, in your browser.
+            </p>
+            <div className="flex flex-wrap gap-3">
+              <Link href="/signup" className={primaryCta}>
+                Create your character
+              </Link>
+              <Link href="/login" className={secondaryCta}>
+                Sign in
+              </Link>
             </div>
+          </div>
+
+          <div className="relative">
+            <svg aria-hidden="true" viewBox="0 0 600 600" className="pointer-events-none absolute left-1/2 top-1/2 -z-10 h-[150%] w-[150%] -translate-x-1/2 -translate-y-1/2">
+              <g className={styles.orbit}>
+                <circle cx="300" cy="300" r="280" fill="none" stroke="#7C5CFF" strokeOpacity="0.22" strokeDasharray="2 10" />
+                <circle cx="300" cy="20" r="4" fill="#E8B04B" />
+              </g>
+              <g className={styles.orbitReverse}>
+                <circle cx="300" cy="300" r="230" fill="none" stroke="#38BDF8" strokeOpacity="0.16" strokeDasharray="40 14" />
+                <circle cx="530" cy="300" r="3" fill="#38BDF8" />
+              </g>
+              <circle cx="300" cy="300" r="180" fill="none" stroke="#E8B04B" strokeOpacity="0.08" strokeWidth="18" />
+            </svg>
+            <HeroToasts />
             <LevelUpDemo />
           </div>
-        </section>
+        </div>
+      </section>
 
-        {/* A real sequence, so it is numbered. */}
-        <section className="mx-auto max-w-6xl px-6 py-16">
-          <h2 className="mb-10 font-display text-display-lg [text-wrap:balance]">From a set to a rank</h2>
-          <ol className="grid gap-10 md:grid-cols-3">
-            {[
-              ["Log the set", "Enter weight and reps as you train. Tick it done when it's done."],
-              ["Earn XP", "Each set earns 5 XP, plus more for heavier and harder work. Finishing the session adds 25."],
-              ["Level up, rank up", "Levels get gradually longer. Reach level 10 for D-Rank, and keep going to S-Rank at 75."],
-            ].map(([title, body], i) => (
-              <li key={title} className="flex gap-4">
-                <span className="font-display text-[2.5rem] leading-none text-gold-500">{i + 1}</span>
-                <div>
-                  <h3 className="mb-1 font-display text-display-md">{title}</h3>
-                  <p className="max-w-[36ch] font-body text-body-md text-mist-400">{body}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
-        </section>
+      <Ticker />
 
-        {/* The rank ladder, straight from the app's rank table. */}
-        <section className="border-y border-void-700 bg-void-900">
-          <div className="mx-auto max-w-6xl px-6 py-14">
-            <h2 className="mb-8 font-display text-display-lg">Six ranks</h2>
-            <ol className="grid grid-cols-3 gap-y-8 md:grid-cols-6">
-              {RANKS.map((rank) => (
-                <li key={rank.key} className="flex flex-col gap-1 border-l-2 pl-4" style={{ borderColor: rank.color }}>
-                  <span className="font-display text-[3rem] leading-none" style={{ color: rank.color }}>
-                    {rank.key}
-                  </span>
-                  <span className="font-body text-body-sm text-mist-400">from level {rank.minLevel}</span>
-                </li>
-              ))}
-            </ol>
-          </div>
-        </section>
-
-        <section className="mx-auto max-w-6xl px-6 py-16">
-          <h2 className="mb-10 font-display text-display-lg [text-wrap:balance]">What keeps you coming back</h2>
-          <dl className="grid gap-x-16 gap-y-8 md:grid-cols-2">
-            {[
-              ["Daily quests", "Three small goals that reset at your midnight: show up, beat a record, loosen up."],
-              ["Weekly quests", "Bigger goals for the week, like three workouts or a seven-day streak."],
-              ["Skill trees", "Every level gives a skill point. Spend them on four paths for XP bonuses and titles."],
-              ["Personal records", "Your best weight, reps, volume and estimated max are tracked for every lift."],
-              ["Streaks and achievements", "Train on consecutive days to build a streak. Milestones unlock achievements."],
-              ["Starter workouts", "Seven ready-made workouts, graded E to A, if you'd rather not build your own."],
-            ].map(([term, desc]) => (
-              <div key={term} className="border-t border-void-700 pt-4">
-                <dt className="mb-1 font-display text-display-md">{term}</dt>
-                <dd className="max-w-[48ch] font-body text-body-md text-mist-400">{desc}</dd>
+      {/* A real sequence, so it is numbered. */}
+      <section className="mx-auto max-w-6xl px-6 py-20">
+        <h2 className="mb-10 font-display text-display-lg [text-wrap:balance]">From a set to a rank</h2>
+        <ol className="grid gap-10 md:grid-cols-3">
+          {[
+            ["Log the set", "Enter weight and reps as you train. Tick it done when it's done."],
+            ["Earn XP", "Each set earns 5 XP, plus more for heavier and harder work. Finishing the session adds 25."],
+            ["Level up, rank up", "Levels get gradually longer. Reach level 10 for D-Rank, and keep going to S-Rank at 75."],
+          ].map(([title, body], i) => (
+            <li key={title} className="flex gap-4">
+              <span className="font-display text-[2.75rem] leading-none text-gold-500 [text-shadow:0_0_24px_rgba(232,176,75,0.45)]">{i + 1}</span>
+              <div>
+                <h3 className="mb-1 font-display text-display-md">{title}</h3>
+                <p className="max-w-[36ch] font-body text-body-md text-mist-400">{body}</p>
               </div>
-            ))}
-          </dl>
-        </section>
+            </li>
+          ))}
+        </ol>
+      </section>
 
-        <section className="mx-auto max-w-6xl px-6 pb-20">
-          <div className="flex flex-col items-start gap-6 rounded-[28px] border border-void-700 p-8 md:flex-row md:items-center md:justify-between md:p-12">
+      <ClimbSection />
+      <RankLadder />
+      <FeatureShowcase />
+
+      <section className="relative mx-auto max-w-6xl px-6 pb-24">
+        <div className="relative overflow-hidden rounded-[28px] border border-void-700 bg-void-900 p-8 md:p-14">
+          <div aria-hidden="true" className="absolute -right-24 -top-24 h-80 w-80 rounded-full bg-ion-500/25 blur-[90px]" />
+          <div aria-hidden="true" className="absolute -bottom-28 left-10 h-72 w-72 rounded-full bg-gold-500/15 blur-[90px]" />
+          <div className="relative flex flex-col items-start gap-6 md:flex-row md:items-center md:justify-between">
             <div>
               <h2 className="mb-2 font-display text-display-lg [text-wrap:balance]">Your first quest: one workout.</h2>
               <p className="max-w-[52ch] font-body text-body-md text-mist-400">
-                Works on your phone too. Add it to your home screen and it opens like an app — no app store needed.
+                Works on your phone too. Add it to your home screen and it opens like an app, no app store needed.
               </p>
             </div>
-            <Link
-              href="/signup"
-              className="inline-flex h-12 shrink-0 items-center rounded-button bg-gold-500 px-6 font-body font-semibold text-void-950 hover:bg-gold-500/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ion-500"
-            >
+            <Link href="/signup" className={`${primaryCta} shrink-0`}>
               Create your character
             </Link>
           </div>
-        </section>
-      </main>
+        </div>
+      </section>
 
       <footer className="border-t border-void-700">
         <div className="mx-auto flex max-w-6xl flex-col gap-2 px-6 py-8 font-body text-body-sm text-mist-400 md:flex-row md:justify-between">
-          <span>© {new Date().getFullYear()} {APP_NAME}</span>
+          <span>
+            © {new Date().getFullYear()} {APP_NAME}
+          </span>
           <span>Built for people who like watching numbers go up.</span>
         </div>
       </footer>
     </div>
-  );
-}
-
-// Faint concentric rings behind the hero, echoing the ascension ring. Decorative only.
-function RingBackdrop() {
-  return (
-    <svg
-      aria-hidden="true"
-      className="pointer-events-none absolute -right-48 top-1/2 hidden h-[900px] w-[900px] -translate-y-1/2 md:block"
-      viewBox="0 0 900 900"
-      fill="none"
-    >
-      {[440, 360, 280, 200].map((r, i) => (
-        <circle key={r} cx="450" cy="450" r={r} stroke="#7C5CFF" strokeOpacity={0.05 + i * 0.03} strokeWidth="1.5" />
-      ))}
-      <path d="M450 10 A440 440 0 0 1 890 450" stroke="#E8B04B" strokeOpacity="0.25" strokeWidth="2" strokeLinecap="round" />
-    </svg>
   );
 }
