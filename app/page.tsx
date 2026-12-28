@@ -132,7 +132,12 @@ export default async function HomePage() {
           <span>
             © {new Date().getFullYear()} {APP_NAME}
           </span>
-          <span>Built for people who like watching numbers go up.</span>
+          <span className="flex gap-6">
+            <Link href="/articles" className="hover:text-mist-100">
+              Articles
+            </Link>
+            <span>Built for people who like watching numbers go up.</span>
+          </span>
         </div>
       </footer>
     </div>

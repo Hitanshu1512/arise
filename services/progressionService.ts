@@ -3,6 +3,7 @@ import { calculateLevelProgress, skillXpBonusPercent } from "@/config/progressio
 import { getStatXpBonuses } from "@/services/skillEngine";
 import { calculateProgression, calculatePRCandidates, calculateStreakUpdate, classifyPRCandidate } from "@/services/progressionEngine";
 import { toLocalDateKey, DEFAULT_TIMEZONE } from "@/lib/datetime";
+import { buildActivityEvents } from "@/services/activityEngine";
 import {
   evaluateQuests,
   evaluateAchievements,
@@ -254,6 +255,30 @@ export async function completeSessionWithProgression(
           longestStreak: streakUpdate.longestStreak,
           lastStreakDate: streakUpdate.lastStreakDate,
         },
+      });
+
+      // --- 7. Community: record shareable moments (same transaction, idempotent
+      // by sourceKey). Who may see them is decided when a feed is read.
+      const questPeriods = await tx.questDefinition.findMany({
+        where: { key: { in: questResult.completed.map((q) => q.key) } },
+        select: { key: true, period: true },
+      });
+      const periodByKey = new Map(questPeriods.map((q) => [q.key, q.period as string]));
+      const activity = buildActivityEvents({
+        sessionId,
+        workoutName: session.workoutName,
+        exerciseCount: session.exercises.length,
+        setsCompleted: session.exercises.reduce((n, ex) => n + ex.sets.filter((st) => st.completed).length, 0),
+        totalXpEarned,
+        previousLevel,
+        newLevel: finalProgress.level,
+        personalRecords: newPersonalRecords,
+        achievements: unlockedAchievements,
+        quests: questResult.completed.map((q) => ({ name: q.name, period: periodByKey.get(q.key) ?? "WEEKLY" })),
+      });
+      await tx.activityEvent.createMany({
+        data: activity.map((e) => ({ userId, type: e.type, sourceKey: e.sourceKey, payload: e.payload as object, createdAt: now })),
+        skipDuplicates: true,
       });
 
       return {

@@ -25,6 +25,15 @@ model User {
   timezone      String    @default("Asia/Kolkata") // IANA name; decides streak days and daily/weekly quest windows
   createdAt     DateTime  @default(now())
 
+  // Community (Phase 4). Profiles are friends-only; each switch decides
+  // whether that kind of activity is shown to friends and squad-mates.
+  inviteCode        String? @unique // personal friend-invite link, created on first use
+  shareWorkouts     Boolean @default(true)
+  sharePRs          Boolean @default(true)
+  shareLevelUps     Boolean @default(true)
+  shareAchievements Boolean @default(true)
+  shareLeaderboard  Boolean @default(true)
+
   accounts         Account[]
   sessions         Session[]
   characterProfile CharacterProfile?
@@ -36,6 +45,13 @@ model User {
   userQuests       UserQuest[]
   userAchievements UserAchievement[]
   userSkills       UserSkill[]
+
+  sentFriendRequests     Friendship[]    @relation("FriendshipRequester")
+  receivedFriendRequests Friendship[]    @relation("FriendshipAddressee")
+  activityEvents         ActivityEvent[]
+  kudos                  Kudos[]
+  ownedSquads            Squad[]
+  squadMemberships       SquadMember[]
 }
 
 model Account {
@@ -509,5 +525,100 @@ model UserSkill {
   skillNode SkillNode @relation(fields: [skillNodeId], references: [id], onDelete: Cascade)
 
   @@unique([userId, skillNodeId])
+  @@index([userId])
+}
+
+// ── Community (Phase 4) ─────────────────────────────────────────────
+
+enum FriendshipStatus {
+  PENDING
+  ACCEPTED
+}
+
+// One row per pair. The requester sent it; the addressee accepts or declines
+// (declining deletes the row). The service also refuses a request when the
+// reverse request already exists.
+model Friendship {
+  id          String           @id @default(cuid())
+  requesterId String
+  addresseeId String
+  status      FriendshipStatus @default(PENDING)
+  createdAt   DateTime         @default(now())
+  respondedAt DateTime?
+
+  requester User @relation("FriendshipRequester", fields: [requesterId], references: [id], onDelete: Cascade)
+  addressee User @relation("FriendshipAddressee", fields: [addresseeId], references: [id], onDelete: Cascade)
+
+  @@unique([requesterId, addresseeId])
+  @@index([addresseeId, status])
+}
+
+enum ActivityType {
+  WORKOUT_COMPLETED
+  PERSONAL_RECORD
+  LEVEL_UP
+  RANK_UP
+  ACHIEVEMENT_UNLOCKED
+  QUEST_COMPLETED
+}
+
+// Things worth sharing, written when a workout is completed. Who may see an
+// event is decided when the feed is read (friends/squad-mates, and the owner's
+// current sharing switches), so turning a switch off also hides past events.
+model ActivityEvent {
+  id        String       @id @default(cuid())
+  userId    String
+  type      ActivityType
+  payload   Json
+  sourceKey String       @unique // idempotency, e.g. "workout:<sessionId>"
+  createdAt DateTime     @default(now())
+
+  user  User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kudos Kudos[]
+
+  @@index([userId, createdAt])
+}
+
+model Kudos {
+  id        String   @id @default(cuid())
+  eventId   String
+  userId    String
+  createdAt DateTime @default(now())
+
+  event ActivityEvent @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  user  User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([eventId, userId])
+}
+
+enum SquadRole {
+  OWNER
+  MEMBER
+}
+
+// A small group with a shared feed and leaderboard. Joining one lets its
+// members see your shared activity even if you're not friends.
+model Squad {
+  id         String   @id @default(cuid())
+  name       String
+  ownerId    String
+  inviteCode String   @unique
+  createdAt  DateTime @default(now())
+
+  owner   User          @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  members SquadMember[]
+}
+
+model SquadMember {
+  id       String    @id @default(cuid())
+  squadId  String
+  userId   String
+  role     SquadRole @default(MEMBER)
+  joinedAt DateTime  @default(now())
+
+  squad Squad @relation(fields: [squadId], references: [id], onDelete: Cascade)
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([squadId, userId])
   @@index([userId])
 }

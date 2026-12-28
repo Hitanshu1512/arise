@@ -9,6 +9,8 @@ import { InstallAppButton } from "@/components/profile/InstallAppButton";
 import { StreakBadge } from "@/components/dashboard/StreakBadge";
 import { xpRequiredForLevel } from "@/config/progression";
 import { TimezoneSelect } from "@/components/profile/TimezoneSelect";
+import { SharingSettings } from "@/components/profile/SharingSettings";
+import { getSharingSettings } from "@/services/socialService";
 import { SignOutButton } from "@/components/shared/SignOutButton";
 import { formatDate, listTimeZones, DEFAULT_TIMEZONE, toLocalDateKey } from "@/lib/datetime";
 import { currentStreak } from "@/services/progressionEngine";
@@ -22,7 +24,7 @@ export default async function ProfilePage() {
   const userId = session?.user?.id;
   if (!userId) return null;
 
-  const user = await getUserProfileSummary(userId);
+  const [user, sharing] = await Promise.all([getUserProfileSummary(userId), getSharingSettings(userId)]);
 
   if (!user?.characterProfile) {
     return <ErrorMessage message="No profile found for this account." />;
@@ -78,13 +80,15 @@ export default async function ProfilePage() {
         </div>
       </section>
 
-      <section className="grid grid-cols-2 gap-3 md:grid-cols-5">
+      <section className="grid grid-cols-2 gap-3 md:grid-cols-4">
         {[
           { href: "/skills", label: "Skill Trees" },
           { href: "/records", label: "Personal Records" },
           { href: "/achievements", label: "Achievements" },
           { href: "/quests", label: "Quests" },
           { href: "/history", label: "Workout History" },
+          { href: "/exercises", label: "Exercises" },
+          { href: "/articles", label: "Articles" },
         ].map((link) => (
           <Link
             key={link.href}
@@ -97,6 +101,13 @@ export default async function ProfilePage() {
       </section>
       <section className="rounded-card border border-void-700 bg-void-900 p-6">
         <TimezoneSelect current={timeZone} options={listTimeZones(timeZone)} />
+      </section>
+      <section id="sharing" className="scroll-mt-6 rounded-card border border-void-700 bg-void-900 p-6">
+        <h2 className="mb-1 font-display text-display-md text-mist-100">What friends and squads can see</h2>
+        <p className="mb-3 font-body text-body-sm text-mist-400">
+          Your profile is visible to friends only. Each switch also applies to past activity.
+        </p>
+        <SharingSettings initial={sharing} />
       </section>
     </div>
   );
