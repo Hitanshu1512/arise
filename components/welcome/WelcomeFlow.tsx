@@ -44,8 +44,18 @@ export function WelcomeFlow({ timezoneStep, workoutStep }: { timezoneStep: React
 
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-6" data-testid="welcome-step" data-step={step + 1}>
-      <SystemLine message={current.message} />
-      <div className="rounded-card border border-void-700 bg-void-900 p-5">{current.body}</div>
+      <div className="flex flex-col gap-3">
+        <div className="flex gap-1.5" aria-hidden="true">
+          {steps.map((_, i) => (
+            <span
+              key={i}
+              className={`h-1.5 flex-1 rounded-full transition-colors ${i <= step ? "bg-gold-500 shadow-[0_0_10px_-2px_rgba(232,176,75,0.9)]" : "bg-white/[0.07]"}`}
+            />
+          ))}
+        </div>
+        <SystemLine message={current.message} />
+      </div>
+      <div className="glass rounded-[20px] p-6 md:p-8">{current.body}</div>
       <div className="flex items-center justify-between gap-3">
         {step > 0 ? (
           <Button variant="ghost" size="sm" onClick={() => setStep(step - 1)}>

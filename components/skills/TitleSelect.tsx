@@ -41,7 +41,7 @@ export function TitleSelect({ current, options }: TitleSelectProps) {
 
   return (
     <div className="flex flex-col gap-1">
-      <label htmlFor="title" className="font-body text-caption uppercase tracking-wide text-mist-400">
+      <label htmlFor="title" className="font-body text-sm font-medium text-mist-400">
         Displayed title
       </label>
       <select
@@ -49,7 +49,7 @@ export function TitleSelect({ current, options }: TitleSelectProps) {
         value={value}
         disabled={status === "saving"}
         onChange={(e) => handleChange(e.target.value)}
-        className="rounded-button border border-void-700 bg-void-950 px-3 py-2 font-body text-body-md text-mist-100 focus:border-ion-500 focus:outline-none"
+        className="field rounded-button px-3 py-2 font-body text-body-md text-mist-100"
       >
         {choices.map((t) => (
           <option key={t} value={t}>

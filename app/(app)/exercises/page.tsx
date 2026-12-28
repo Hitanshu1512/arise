@@ -3,6 +3,8 @@ import { listExercises } from "@/services/exerciseService";
 import { listExercisesQuerySchema } from "@/lib/validation/exercise";
 import { ExerciseFilterBar } from "@/components/exercise/ExerciseFilterBar";
 import { ExerciseGrid } from "@/components/exercise/ExerciseGrid";
+import { PageHeader } from "@/components/ui/page-header";
+import { IconList } from "@/components/ui/icons";
 
 interface ExercisesPageProps {
   searchParams: { [key: string]: string | string[] | undefined };
@@ -29,8 +31,8 @@ export default async function ExercisesPage({ searchParams }: ExercisesPageProps
 
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="font-display text-display-lg text-mist-100">Exercises</h1>
-      <Suspense fallback={<div className="h-24 w-full rounded-card border border-void-700 bg-void-900" />}>
+      <PageHeader icon={<IconList size={24} />} title="Exercises" subtitle={`${exercises.length} exercise${exercises.length === 1 ? "" : "s"}${filtersActive ? " match your filters" : " in the library"}. Each one feeds your stats differently.`} />
+      <Suspense fallback={<div className="glass h-28 w-full rounded-card" />}>
         <ExerciseFilterBar />
       </Suspense>
       <ExerciseGrid exercises={exercises} filtersActive={filtersActive} />

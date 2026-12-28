@@ -42,7 +42,7 @@ export function InviteLink({ endpoint, pathPrefix, resetLabel = "New link", canR
           value={url || "Creating link…"}
           aria-label="Invite link"
           onFocus={(e) => e.currentTarget.select()}
-          className="min-w-0 flex-1 rounded-button border border-void-700 bg-void-950 px-3 py-2 font-data text-caption text-mist-100"
+          className="min-w-0 flex-1 field rounded-button px-3 py-2 font-data text-caption text-mist-100"
           data-testid="invite-url"
         />
         <div className="flex gap-2">

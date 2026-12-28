@@ -1,22 +1,21 @@
 import { forwardRef, type HTMLAttributes } from "react";
 import { cn } from "@/lib/utils";
 
-// Base card per design doc §4: void-900 surface, hairline border, no default
-// shadow — depth comes from the inner top-edge highlight instead.
-export const Card = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement>>(
-  ({ className, ...props }, ref) => (
-    <div
-      ref={ref}
-      className={cn(
-        "rounded-card border border-void-700 bg-void-900 p-4 md:p-6",
-        "shadow-[inset_0_1px_0_0_rgba(241,243,248,0.08)]",
-        "transition-colors hover:border-ion-500/40",
-        className
-      )}
-      {...props}
-    />
-  )
-);
+// Base card: a glass panel that lights up under the cursor (see .glass and
+// [data-spotlight] in globals.css). Pass spotlight={false} for large panels
+// where the effect would be distracting, e.g. a form.
+interface CardProps extends HTMLAttributes<HTMLDivElement> {
+  spotlight?: boolean;
+}
+
+export const Card = forwardRef<HTMLDivElement, CardProps>(({ className, spotlight = true, ...props }, ref) => (
+  <div
+    ref={ref}
+    data-spotlight={spotlight ? "" : undefined}
+    className={cn("glass rounded-card p-4 md:p-6", className)}
+    {...props}
+  />
+));
 Card.displayName = "Card";
 
 export const CardHeader = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement>>(

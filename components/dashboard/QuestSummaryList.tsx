@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { EmptyState } from "@/components/shared/EmptyState";
+import { ProgressBar } from "@/components/ui/progress";
+import { IconCheck } from "@/components/ui/icons";
 
 interface QuestSummaryItem {
   key: string;
@@ -21,26 +23,23 @@ export function QuestSummaryList({ quests, emptyTitle = "No active quests" }: { 
   return (
     <div className="flex flex-col gap-2">
       {quests.map((quest) => {
-        const pct = Math.min(100, Math.round((quest.progress / quest.target) * 100));
         const done = quest.status === "COMPLETED";
         return (
           <Link
             key={quest.key}
             href="/quests"
-            className="rounded-card border border-void-700 bg-void-900 p-3 transition-colors hover:border-ion-500/40"
+            className="glass spotlight rounded-card p-3"
           >
             <div className="flex items-center justify-between gap-2">
-              <p className={`font-body text-body-sm font-medium ${done ? "text-mist-400 line-through" : "text-mist-100"}`}>
-                {done ? "✓ " : ""}
+              <p className={`flex items-center gap-1.5 font-body text-body-sm font-medium ${done ? "text-mist-400 line-through" : "text-mist-100"}`}>
+                {done && <IconCheck size={15} className="text-verdant-500" />}
                 {quest.name}
               </p>
               <p className="font-data text-caption text-mist-400">
                 {done ? `+${quest.xpReward} XP` : `${quest.progress}/${quest.target}`}
               </p>
             </div>
-            <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-void-800">
-              <div className={`h-full rounded-full ${done ? "bg-verdant-500" : "bg-ion-500"}`} style={{ width: `${pct}%` }} />
-            </div>
+            <ProgressBar className="mt-2 h-1.5" value={quest.progress} max={quest.target} color={done ? "#4ADE80" : "#7C5CFF"} label={`${quest.name} progress`} />
           </Link>
         );
       })}

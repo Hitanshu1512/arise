@@ -33,16 +33,16 @@ export function RestTimer({ onDismiss }: { onDismiss: () => void }) {
   const secs = remaining % 60;
 
   return (
-    <div className="flex items-center justify-between gap-3 rounded-card border border-ion-500/40 bg-void-900 px-4 py-3">
+    <div className="flex items-center justify-between gap-3 glass spotlight rounded-card !border-ion-500/40 px-4 py-3">
       <div className="flex items-center gap-3">
         <span className="font-data text-data-lg text-ion-500">
           {minutes}:{secs.toString().padStart(2, "0")}
         </span>
         <div className="flex gap-1">
-          <button onClick={() => adjust(-15)} className="rounded-button border border-void-700 px-2 py-1 font-body text-caption text-mist-400 hover:text-mist-100">
+          <button onClick={() => adjust(-15)} className="rounded-button border border-white/10 px-2 py-1 font-body text-caption text-mist-400 hover:text-mist-100">
             -15s
           </button>
-          <button onClick={() => adjust(15)} className="rounded-button border border-void-700 px-2 py-1 font-body text-caption text-mist-400 hover:text-mist-100">
+          <button onClick={() => adjust(15)} className="rounded-button border border-white/10 px-2 py-1 font-body text-caption text-mist-400 hover:text-mist-100">
             +15s
           </button>
         </div>

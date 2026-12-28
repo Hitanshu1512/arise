@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { SettingRow, Switch } from "@/components/ui/switch";
 
 const SWITCHES = [
   { key: "shareWorkouts", label: "Finished workouts", note: "Workout name, sets done and XP. Weights aren't shown." },
@@ -33,31 +34,11 @@ export function SharingSettings({ initial }: { initial: Settings }) {
   }
 
   return (
-    <div className="flex flex-col gap-1" data-testid="sharing-settings">
+    <div className="flex flex-col" data-testid="sharing-settings">
       {SWITCHES.map((s) => (
-        <label key={s.key} className="flex cursor-pointer items-start justify-between gap-4 rounded-button px-1 py-3">
-          <span className="flex flex-col">
-            <span className="font-body text-body-md text-mist-100">{s.label}</span>
-            {s.note && <span className="font-body text-caption text-mist-400">{s.note}</span>}
-          </span>
-          <button
-            type="button"
-            role="switch"
-            aria-checked={settings[s.key]}
-            aria-label={s.label}
-            disabled={saving === s.key}
-            onClick={() => toggle(s.key)}
-            className={`relative h-6 w-11 shrink-0 rounded-full border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ion-500 ${
-              settings[s.key] ? "border-verdant-500 bg-verdant-500/30" : "border-void-700 bg-void-950"
-            }`}
-          >
-            <span
-              aria-hidden="true"
-              className={`absolute top-1/2 h-4 w-4 -translate-y-1/2 rounded-full transition-[left] ${settings[s.key] ? "bg-verdant-500" : "bg-mist-400"}`}
-              style={{ left: settings[s.key] ? "calc(100% - 1.25rem)" : "0.25rem" }}
-            />
-          </button>
-        </label>
+        <SettingRow key={s.key} label={s.label} note={s.note || undefined}>
+          <Switch checked={settings[s.key]} label={s.label} disabled={saving === s.key} onChange={() => toggle(s.key)} />
+        </SettingRow>
       ))}
       {error && <p className="font-body text-body-sm text-crimson-500" role="alert">{error}</p>}
     </div>

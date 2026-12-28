@@ -1,9 +1,12 @@
 "use client";
 
+import type React from "react";
+
 import Link from "next/link";
 import { useState } from "react";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { timeAgo } from "./timeAgo";
+import { IconBolt, IconCheck, IconDumbbell, IconShield, IconTrophy } from "@/components/ui/icons";
 
 export interface FeedItem {
   id: string;
@@ -16,13 +19,13 @@ export interface FeedItem {
   kudosGiven: boolean;
 }
 
-const ICON: Record<string, { glyph: string; color: string }> = {
-  WORKOUT_COMPLETED: { glyph: "◆", color: "#7C5CFF" },
-  PERSONAL_RECORD: { glyph: "▲", color: "#E8B04B" },
-  LEVEL_UP: { glyph: "⬆", color: "#E8B04B" },
-  RANK_UP: { glyph: "★", color: "#38BDF8" },
-  ACHIEVEMENT_UNLOCKED: { glyph: "⬢", color: "#4ADE80" },
-  QUEST_COMPLETED: { glyph: "✓", color: "#4ADE80" },
+const ICON: Record<string, { glyph: React.ReactNode; color: string }> = {
+  WORKOUT_COMPLETED: { glyph: <IconDumbbell size={18} />, color: "#7C5CFF" },
+  PERSONAL_RECORD: { glyph: <IconTrophy size={18} />, color: "#E8B04B" },
+  LEVEL_UP: { glyph: <IconBolt size={18} />, color: "#E8B04B" },
+  RANK_UP: { glyph: <IconShield size={18} />, color: "#38BDF8" },
+  ACHIEVEMENT_UNLOCKED: { glyph: <IconShield size={18} />, color: "#4ADE80" },
+  QUEST_COMPLETED: { glyph: <IconCheck size={18} />, color: "#4ADE80" },
 };
 
 function Kudos({ item }: { item: FeedItem }) {
@@ -49,7 +52,7 @@ function Kudos({ item }: { item: FeedItem }) {
       disabled={busy}
       aria-pressed={given}
       className={`rounded-button border px-3 py-1 font-body text-caption transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ion-500 ${
-        given ? "border-gold-500 bg-gold-500/15 text-gold-500" : "border-void-700 text-mist-400 hover:text-mist-100"
+        given ? "border-gold-500 bg-gold-500/15 text-gold-500 shadow-[0_0_14px_-4px_rgba(232,176,75,0.8)]" : "border-white/10 bg-white/[0.03] text-mist-400 hover:border-gold-500/50 hover:text-mist-100"
       }`}
     >
       👏 {given ? "Kudos given" : "Give kudos"}
@@ -65,11 +68,11 @@ export function FeedList({ items, emptyTitle, emptyDescription }: { items: FeedI
       {items.map((item) => {
         const icon = ICON[item.type] ?? ICON.WORKOUT_COMPLETED!;
         return (
-          <li key={item.id} className="flex gap-3 rounded-card border border-void-700 bg-void-900 p-4" data-testid="feed-item">
+          <li key={item.id} className="glass spotlight flex gap-4 rounded-card p-4" data-testid="feed-item">
             <span
               aria-hidden="true"
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border text-body-sm"
-              style={{ color: icon.color, borderColor: `${icon.color}66`, background: `${icon.color}14` }}
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border text-body-sm"
+              style={{ color: icon.color, borderColor: `${icon.color}66`, background: `${icon.color}14`, boxShadow: `0 0 16px -6px ${icon.color}` }}
             >
               {icon.glyph}
             </span>

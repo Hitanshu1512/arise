@@ -1,3 +1,4 @@
+import { kgToDisplay, unitLabel, type WeightUnit } from "@/lib/units";
 // Pure rules for community activity: which events a finished workout
 // produces, and which sharing switch controls each event type. No database
 // access here, so these rules are unit-tested directly.
@@ -90,15 +91,17 @@ function formatValue(v: number): string {
   return Number.isInteger(v) ? String(v) : (Math.round(v * 10) / 10).toString();
 }
 
-/** One plain-language line for a feed item. */
-export function describeActivity(type: ActivityTypeName, payload: Record<string, unknown>): string {
+/** One plain-language line for a feed item. Weights (stored in kg) are shown
+ * in the reader's unit. */
+export function describeActivity(type: ActivityTypeName, payload: Record<string, unknown>, unit: WeightUnit = "KG"): string {
   switch (type) {
     case "WORKOUT_COMPLETED":
       return `Finished ${payload.workoutName} · ${payload.setsCompleted} set${payload.setsCompleted === 1 ? "" : "s"} · +${payload.xpEarned} XP`;
     case "PERSONAL_RECORD": {
       const records = (payload.records as Array<{ exerciseName: string; metricType: string; value: number }>) ?? [];
-      const unit = (m: string) => (m === "MAX_REPS" ? " reps" : " kg");
-      const text = records.slice(0, 3).map((r) => `${r.exerciseName} ${METRIC_LABEL[r.metricType] ?? r.metricType} ${formatValue(r.value)}${unit(r.metricType)}`);
+      const value = (r: { metricType: string; value: number }) =>
+        r.metricType === "MAX_REPS" ? `${formatValue(r.value)} reps` : `${formatValue(kgToDisplay(r.value, unit))} ${unitLabel(unit)}`;
+      const text = records.slice(0, 3).map((r) => `${r.exerciseName} ${METRIC_LABEL[r.metricType] ?? r.metricType} ${value(r)}`);
       return `New PR${records.length > 1 ? "s" : ""}: ${text.join(", ")}${records.length > 3 ? ` and ${records.length - 3} more` : ""}`;
     }
     case "LEVEL_UP":

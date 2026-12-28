@@ -1,5 +1,6 @@
 import { EmptyState } from "@/components/shared/EmptyState";
 import { formatDate } from "@/lib/datetime";
+import { IconShield } from "@/components/ui/icons";
 
 interface RecentAchievement {
   key: string;
@@ -20,9 +21,11 @@ export function RecentAchievementsStrip({ achievements, timeZone }: { achievemen
       {achievements.map((a) => (
         <div
           key={a.key}
-          className="flex shrink-0 flex-col gap-1 rounded-card border border-gold-500/40 bg-void-900 px-4 py-3"
+          className="flex shrink-0 flex-col gap-1 glass spotlight rounded-card !border-gold-500/40 shadow-[0_0_28px_-14px_rgba(232,176,75,0.55)] px-4 py-3"
         >
-          <p className="whitespace-nowrap font-body text-body-sm font-medium text-gold-500">🏅 {a.name}</p>
+          <p className="flex items-center gap-1.5 whitespace-nowrap font-body text-body-sm font-medium text-gold-500">
+            <IconShield size={16} /> {a.name}
+          </p>
           <p className="font-body text-caption text-mist-400">
             {formatDate(a.unlockedAt, timeZone, "shortDate")}
           </p>

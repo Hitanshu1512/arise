@@ -3,6 +3,9 @@ import type { Metadata, Viewport } from "next";
 import { Chakra_Petch, Inter, JetBrains_Mono } from "next/font/google";
 import { SessionProvider } from "@/components/shared/SessionProvider";
 import { ServiceWorkerRegister } from "@/components/shared/ServiceWorkerRegister";
+import { cookies } from "next/headers";
+import { PointerEffects } from "@/components/fx/PointerEffects";
+import { PREFS_COOKIE, parsePrefs } from "@/lib/prefs";
 import "./globals.css";
 
 // Three type roles per the design system (§2): Display / Body / Data.
@@ -40,10 +43,17 @@ export const viewport: Viewport = {
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
+  const prefs = parsePrefs(cookies().get(PREFS_COOKIE)?.value);
   return (
-    <html lang="en" className={`${chakraPetch.variable} ${inter.variable} ${jetbrainsMono.variable}`}>
+    <html
+      lang="en"
+      data-motion={prefs.motion}
+      data-cursor={prefs.cursor}
+      className={`${chakraPetch.variable} ${inter.variable} ${jetbrainsMono.variable}`}
+    >
       <body>
         <SessionProvider>{children}</SessionProvider>
+        <PointerEffects />
         <ServiceWorkerRegister />
       </body>
     </html>

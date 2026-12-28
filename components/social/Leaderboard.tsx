@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { EmptyState } from "@/components/shared/EmptyState";
+import { Avatar } from "./Avatar";
 
 export interface BoardRow {
   place: number;
@@ -21,13 +22,17 @@ export function Leaderboard({ rows, linkProfiles = true }: { rows: BoardRow[]; l
       {rows.map((r) => (
         <li
           key={r.username}
-          className={`relative overflow-hidden rounded-card border px-4 py-3 ${r.isMe ? "border-ion-500/60 bg-ion-500/10" : "border-void-700 bg-void-900"}`}
+          className={`glass spotlight relative overflow-hidden rounded-card px-4 py-3 ${r.isMe ? "!border-ion-500/60 shadow-[0_0_24px_-10px_rgba(124,92,255,0.9)]" : ""}`}
         >
-          <div aria-hidden="true" className="absolute inset-y-0 left-0 bg-gold-500/10" style={{ width: `${(r.weeklyXp / top) * 100}%` }} />
+          <div aria-hidden="true" className="absolute inset-y-0 left-0 bg-gradient-to-r from-gold-500/5 to-gold-500/15" style={{ width: `${(r.weeklyXp / top) * 100}%` }} />
           <div className="relative flex items-center gap-4">
-            <span className="w-8 font-display text-display-md" style={{ color: MEDAL[r.place - 1] ?? "#8E96B0" }}>
+            <span
+              className="w-8 text-center font-display text-display-md"
+              style={{ color: MEDAL[r.place - 1] ?? "#8E96B0", textShadow: r.place <= 3 ? `0 0 14px ${MEDAL[r.place - 1]}` : undefined }}
+            >
               {r.place}
             </span>
+            <Avatar username={r.username} level={r.level} size={38} />
             <div className="flex flex-1 flex-col">
               {r.isMe || !linkProfiles ? (
                 <span className="font-body text-body-md text-mist-100">{r.isMe ? `${r.username} (you)` : r.username}</span>

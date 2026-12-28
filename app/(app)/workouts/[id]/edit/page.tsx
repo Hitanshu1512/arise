@@ -3,6 +3,8 @@ import { authOptions } from "@/lib/auth";
 import { getWorkoutForUser } from "@/services/workoutService";
 import { ErrorMessage } from "@/components/shared/ErrorMessage";
 import { WorkoutBuilder } from "@/components/workout/WorkoutBuilder";
+import { PageHeader } from "@/components/ui/page-header";
+import { IconDumbbell } from "@/components/ui/icons";
 
 export default async function EditWorkoutPage({ params }: { params: { id: string } }) {
   const session = await getServerSession(authOptions);
@@ -17,7 +19,7 @@ export default async function EditWorkoutPage({ params }: { params: { id: string
 
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="font-display text-display-lg text-mist-100">Edit Workout</h1>
+      <PageHeader icon={<IconDumbbell size={24} />} title="Edit workout" subtitle={workout.name} />
       <WorkoutBuilder
         mode="edit"
         workoutId={workout.id}

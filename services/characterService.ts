@@ -75,3 +75,13 @@ export async function getUserTimezone(userId: string): Promise<string> {
 export async function updateUserTimezone(userId: string, timeZone: string) {
   return db.user.update({ where: { id: userId }, data: { timezone: timeZone }, select: { timezone: true } });
 }
+
+/** The user's display unit for weights (storage is always kg). */
+export async function getWeightUnit(userId: string): Promise<"KG" | "LB"> {
+  const user = await db.user.findUnique({ where: { id: userId }, select: { weightUnit: true } });
+  return user?.weightUnit ?? "KG";
+}
+
+export async function updateWeightUnit(userId: string, unit: "KG" | "LB") {
+  return db.user.update({ where: { id: userId }, data: { weightUnit: unit }, select: { weightUnit: true } });
+}

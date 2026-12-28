@@ -10,7 +10,7 @@ interface EmptyStateProps {
 // action, never apologetic copy like "Oops!".
 export function EmptyState({ title, description, action }: EmptyStateProps) {
   return (
-    <div className="flex flex-col items-center justify-center gap-2 rounded-card border border-void-700 bg-void-900 px-6 py-12 text-center">
+    <div className="flex flex-col items-center justify-center gap-2 rounded-card border border-dashed border-white/10 bg-white/[0.02] px-6 py-10 text-center">
       <p className="font-body text-body-md font-medium text-mist-100">{title}</p>
       {description && <p className="font-body text-body-sm text-mist-400">{description}</p>}
       {action && <div className="mt-4">{action}</div>}

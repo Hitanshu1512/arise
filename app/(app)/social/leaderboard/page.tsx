@@ -6,6 +6,8 @@ import { getUserTimezone } from "@/services/characterService";
 import { formatDate } from "@/lib/datetime";
 import { SocialTabs } from "@/components/social/SocialTabs";
 import { Leaderboard } from "@/components/social/Leaderboard";
+import { PageHeader } from "@/components/ui/page-header";
+import { IconTrophy } from "@/components/ui/icons";
 
 export const dynamic = "force-dynamic";
 
@@ -18,17 +20,20 @@ export default async function LeaderboardPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-1">
-        <h1 className="font-display text-display-lg text-mist-100">This week&apos;s leaderboard</h1>
-        <p className="font-body text-body-sm text-mist-400">
-          XP earned by you and your friends since Monday ({formatDate(board.weekStart, timeZone)}). Resets every Monday.
-          Friends who hide their XP aren&apos;t listed; you can hide yours on your{" "}
-          <Link href="/profile#sharing" className="text-ion-500 hover:underline">
-            profile
-          </Link>
-          .
-        </p>
-      </div>
+      <PageHeader
+        icon={<IconTrophy size={24} />}
+        title="This week's leaderboard"
+        subtitle={
+          <>
+            XP earned by you and your friends since Monday ({formatDate(board.weekStart, timeZone)}). Resets every Monday. Friends who hide their XP
+            aren&apos;t listed; you can hide yours in{" "}
+            <Link href="/settings#sharing" className="text-ion-500 hover:underline">
+              Settings
+            </Link>
+            .
+          </>
+        }
+      />
       <SocialTabs />
       <Leaderboard rows={board.rows} />
     </div>

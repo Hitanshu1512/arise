@@ -16,8 +16,8 @@ export default async function InvitePage({ params }: { params: { code: string } 
   const owner = await findUserByInviteCode(params.code);
   if (!owner) {
     return (
-      <div className="mx-auto flex max-w-md flex-col gap-3 py-10 text-center">
-        <h1 className="font-display text-display-lg text-mist-100">Link not valid</h1>
+      <div className="glass mx-auto mt-6 flex max-w-md flex-col gap-3 rounded-[20px] p-8 text-center">
+        <h1 className="text-sheen font-display text-display-lg font-semibold">Link not valid</h1>
         <p className="font-body text-body-md text-mist-400">This invite link was replaced or doesn&apos;t exist. Ask for a new one.</p>
         <Link href="/social/friends" className="text-ion-500 hover:underline">
           Go to Friends
@@ -29,9 +29,9 @@ export default async function InvitePage({ params }: { params: { code: string } 
   const rel = await relationshipBetween(userId, owner.id);
 
   return (
-    <div className="mx-auto flex max-w-md flex-col gap-5 py-10">
+    <div className="glass mx-auto mt-6 flex max-w-md flex-col gap-5 rounded-[20px] p-8">
       <p className="font-body text-body-sm text-mist-400">Friend invite from</p>
-      <h1 className="font-display text-display-lg text-mist-100">{owner.username}</h1>
+      <h1 className="text-sheen font-display text-display-lg font-semibold">{owner.username}</h1>
       <p className="font-body text-body-md text-mist-400">
         Friends see each other&apos;s level, rank and the activity each of you chooses to share.
       </p>

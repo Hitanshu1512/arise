@@ -1,6 +1,9 @@
 import Link from "next/link";
 import { listLibraryWorkouts } from "@/services/libraryService";
 import { LibraryWorkoutCard } from "@/components/library/LibraryWorkoutCard";
+import { PageHeader } from "@/components/ui/page-header";
+import { buttonClass } from "@/components/ui/button";
+import { IconDumbbell } from "@/components/ui/icons";
 
 // Rendered per request like the other signed-in pages (it reads the database).
 export const dynamic = "force-dynamic";
@@ -11,16 +14,17 @@ export default async function WorkoutLibraryPage() {
   const library = await listLibraryWorkouts();
 
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-1">
-        <Link href="/workouts" className="font-body text-body-sm text-mist-400 hover:text-mist-100">
-          ← My workouts
-        </Link>
-        <h1 className="font-display text-display-lg text-mist-100">Starter Workouts</h1>
-        <p className="font-body text-body-sm text-mist-400">
-          Pick one to add to your workouts. The letter is its grade: E is easiest.
-        </p>
-      </div>
+    <div className="flex flex-col gap-8">
+      <PageHeader
+        icon={<IconDumbbell size={24} />}
+        title="Starter Workouts"
+        subtitle="Pick one to add to your workouts. Each has a grade from E (easiest) upward."
+        actions={
+          <Link href="/workouts" className={buttonClass("ghost", "sm")}>
+            ← My workouts
+          </Link>
+        }
+      />
       <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {library.map((workout) => (
           <li key={workout.key}>

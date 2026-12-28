@@ -33,7 +33,7 @@ export function CreateSquadForm() {
         onChange={(e) => setName(e.target.value)}
         maxLength={40}
         placeholder="Squad name, e.g. Morning Lifters"
-        className="min-w-0 flex-1 rounded-button border border-void-700 bg-void-950 px-3 py-2 font-body text-body-md text-mist-100 focus:border-ion-500 focus:outline-none"
+        className="min-w-0 flex-1 field rounded-button px-3 py-2 font-body text-body-md text-mist-100"
       />
       <Button type="submit" disabled={busy || name.trim().length < 2}>
         Create squad

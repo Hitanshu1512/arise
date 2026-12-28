@@ -43,7 +43,7 @@ export function ExercisePicker({ onAdd, onClose, excludeIds }: ExercisePickerPro
 
   return (
     <div className="fixed inset-0 z-20 flex items-end justify-center bg-void-950/85 md:items-center">
-      <div className="flex max-h-[80vh] w-full max-w-lg flex-col rounded-t-card border border-void-700 bg-void-900 p-4 md:rounded-card md:p-6">
+      <div className="flex max-h-[80vh] w-full max-w-lg flex-col glass rounded-t-card p-4 shadow-[0_30px_80px_-20px_rgba(0,0,0,0.9)] md:rounded-card md:p-6">
         <div className="mb-3 flex items-center justify-between">
           <h2 className="font-display text-display-md text-mist-100">Add Exercise</h2>
           <button onClick={onClose} className="font-body text-body-sm text-mist-400 hover:text-mist-100">
@@ -56,7 +56,7 @@ export function ExercisePicker({ onAdd, onClose, excludeIds }: ExercisePickerPro
           placeholder="Search exercises..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="mb-3 rounded-button border border-void-700 bg-void-950 px-3 py-2 font-body text-body-md text-mist-100 focus:border-ion-500 focus:outline-none"
+          className="mb-3 field rounded-button px-3 py-2 font-body text-body-md text-mist-100"
         />
         <div className="flex-1 overflow-y-auto">
           {isLoading && <p className="py-4 text-center font-body text-body-sm text-mist-400">Searching...</p>}
@@ -68,7 +68,7 @@ export function ExercisePicker({ onAdd, onClose, excludeIds }: ExercisePickerPro
               <li key={ex.id}>
                 <button
                   onClick={() => onAdd(ex)}
-                  className="flex w-full items-center justify-between rounded-button border border-void-700 px-3 py-3 text-left hover:border-ion-500/40"
+                  className="flex w-full items-center justify-between rounded-button border border-white/[0.08] px-3 py-3 text-left transition-colors hover:border-ion-500/50 hover:bg-ion-500/10"
                 >
                   <div>
                     <p className="font-body text-body-md text-mist-100">{ex.name}</p>

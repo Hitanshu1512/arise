@@ -7,7 +7,7 @@ import {
 } from "@/services/sessionService";
 import { getExistingProgressionResult } from "@/services/progressionService";
 import { getPersonalRecordsForSession } from "@/services/personalRecordService";
-import { getUserTimezone } from "@/services/characterService";
+import { getUserTimezone, getWeightUnit } from "@/services/characterService";
 import { ErrorMessage } from "@/components/shared/ErrorMessage";
 import { ActiveSessionView } from "@/components/session/ActiveSessionView";
 import { SessionSummary } from "@/components/session/SessionSummary";
@@ -61,10 +61,11 @@ export default async function SessionPage({ params }: { params: { id: string } }
   const summary = computeSessionSummary(workoutSession);
   const personalRecords = await getPersonalRecordsForSession(userId, workoutSession.id);
   const progression = await getExistingProgressionResult(userId, workoutSession.id);
-  const timeZone = await getUserTimezone(userId);
+  const [timeZone, unit] = await Promise.all([getUserTimezone(userId), getWeightUnit(userId)]);
 
   return (
     <SessionSummary
+      unit={unit}
       workoutName={workoutSession.workoutName}
       startedAt={workoutSession.startedAt.toISOString()}
       timeZone={timeZone}

@@ -1,6 +1,6 @@
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
-import { getCharacterForUser, getUserTimezone } from "@/services/characterService";
+import { getCharacterForUser, getUserTimezone, getWeightUnit } from "@/services/characterService";
 import { listWorkoutsForUser } from "@/services/workoutService";
 import { listSessionsForUser, computeSessionSummary } from "@/services/sessionService";
 import { listDashboardQuests, listRecentUnlockedAchievements } from "@/services/gamificationService";
@@ -22,6 +22,11 @@ import { SystemLine } from "@/components/shared/SystemLine";
 import { dashboardMessage } from "@/lib/system-messages";
 import { toLocalDateKey } from "@/lib/datetime";
 import { currentStreak } from "@/services/progressionEngine";
+import { getRankForLevel } from "@/components/ascension/rank";
+import { ProgressBar } from "@/components/ui/progress";
+import { SectionTitle } from "@/components/ui/section-title";
+import { buttonClass } from "@/components/ui/button";
+import { IconBolt, IconClock, IconDumbbell, IconShield, IconTarget, IconTree, IconTrophy } from "@/components/ui/icons";
 
 // The full Character Status dashboard — every section here is backed by a
 // real system built in Phases 1-6 (no placeholders). Hierarchy follows the
@@ -46,13 +51,14 @@ export default async function DashboardPage() {
 
   const now = new Date();
   const timeZone = await getUserTimezone(userId);
-  const [workouts, activeQuests, recentAchievements, recentPRs, recentSessions, skillPoints] = await Promise.all([
+  const [workouts, activeQuests, recentAchievements, recentPRs, recentSessions, skillPoints, weightUnit] = await Promise.all([
     listWorkoutsForUser(userId),
     listDashboardQuests(userId, now, timeZone),
     listRecentUnlockedAchievements(userId, 5),
     listRecentPersonalRecords(userId, 3),
     listSessionsForUser(userId, "COMPLETED", 3),
     getSkillPointsAvailableForUser(userId),
+    getWeightUnit(userId),
   ]);
 
   const xpToNextLevel = xpRequiredForLevel(character.level);
@@ -76,73 +82,116 @@ export default async function DashboardPage() {
     todayKey,
   });
 
-  return (
-    <div className="flex flex-col gap-8">
-      <div className="flex flex-col gap-1">
-        <SystemLine message={statusMessage} />
-        {recentSessions.length === 0 && workouts.length === 0 && (
-          <Link href="/welcome" className="font-body text-body-sm text-ion-500 hover:text-mist-100">
-            New here? Take the 1-minute tour →
-          </Link>
-        )}
-      </div>
+  const rank = getRankForLevel(character.level);
+  const username = session?.user?.name ?? "";
 
+  return (
+    <div className="flex flex-col gap-10">
       {/* Identity + momentum */}
-      <section className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
-        <div className="flex items-center gap-6">
-          <AscensionRing level={character.level} currentXP={character.currentXP} xpToNextLevel={xpToNextLevel} />
-          <div>
-            <p className="font-body text-body-sm text-mist-400">{character.title}</p>
-            <p className="font-data text-caption text-mist-400">
-              {character.currentXP} / {xpToNextLevel} XP
-            </p>
-            <NextRankLine level={character.level} />
-            <Link href="/skills" className="mt-1 inline-block font-body text-caption text-ion-500 hover:text-mist-100">
-              {skillPoints > 0
-                ? `${skillPoints} skill point${skillPoints === 1 ? "" : "s"} to spend →`
-                : "Skill Trees →"}
-            </Link>
+      <section data-tilt className="glass relative overflow-hidden rounded-[20px] p-6 md:p-8">
+        <div aria-hidden="true" className="absolute -left-20 -top-24 h-72 w-72 rounded-full opacity-30 blur-3xl" style={{ background: rank.color }} />
+        <div aria-hidden="true" className="absolute -bottom-24 right-0 h-64 w-64 rounded-full bg-ion-500/25 blur-3xl" />
+        <div className="relative flex flex-col gap-8 md:flex-row md:items-center">
+          <div className="relative shrink-0 self-center md:self-auto">
+            <div aria-hidden="true" className="absolute inset-3 rounded-full blur-2xl" style={{ background: `${rank.color}40` }} />
+            <div className="relative">
+              <AscensionRing level={character.level} currentXP={character.currentXP} xpToNextLevel={xpToNextLevel} size={176} />
+            </div>
+          </div>
+
+          <div className="flex min-w-0 flex-1 flex-col gap-4">
+            <div>
+              <SystemLine message={statusMessage} />
+              <h1 className="text-sheen mt-2 font-display text-[2rem] font-semibold leading-tight md:text-display-lg">
+                {username ? `Welcome back, ${username}` : "Welcome back"}
+              </h1>
+              <p className="mt-1 font-body text-body-sm text-mist-400">
+                <span className="text-gold-500">{character.title}</span> · Level {character.level}
+              </p>
+            </div>
+
+            <div className="max-w-md">
+              <div className="mb-1.5 flex items-baseline justify-between font-data text-caption text-mist-400">
+                <span>XP to level {character.level + 1}</span>
+                <span>
+                  {character.currentXP} / {xpToNextLevel} XP
+                </span>
+              </div>
+              <ProgressBar value={character.currentXP} max={xpToNextLevel} color="#E8B04B" label="XP to next level" />
+              <div className="mt-1.5">
+                <NextRankLine level={character.level} />
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <StreakBadge streakCount={streakNow} longestStreak={character.longestStreak} />
+              <Link
+                href="/skills"
+                className="inline-flex items-center gap-1.5 rounded-full border border-ion-500/40 bg-ion-500/10 px-3 py-1 font-body text-sm font-medium text-ion-500 transition-colors hover:bg-ion-500/20"
+              >
+                <IconTree size={16} />
+                {skillPoints > 0 ? `${skillPoints} skill point${skillPoints === 1 ? "" : "s"} to spend` : "Skill Trees"}
+              </Link>
+            </div>
+
+            <div className="flex flex-wrap gap-3">
+              <Link href="/workouts" className={buttonClass("primary")}>
+                <IconDumbbell size={18} /> Start a workout
+              </Link>
+              <Link href={recentSessions.length === 0 && workouts.length === 0 ? "/welcome" : "/workouts/library"} className={buttonClass("secondary")}>
+                {recentSessions.length === 0 && workouts.length === 0 ? "Take the 1-minute tour" : "Starter workouts"}
+              </Link>
+            </div>
           </div>
         </div>
-        <StreakBadge streakCount={streakNow} longestStreak={character.longestStreak} />
       </section>
 
       {/* Today's actions */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
         <section>
-          <h2 className="mb-4 font-display text-display-md text-mist-100">Your Workouts</h2>
+          <SectionTitle icon={<IconDumbbell />} href="/workouts">
+            Your workouts
+          </SectionTitle>
           <WorkoutList workouts={workouts} />
         </section>
         <section>
-          <h2 className="mb-4 font-display text-display-md text-mist-100">Active Quests</h2>
-          <p className="mb-2 font-data text-caption uppercase tracking-[0.2em] text-mist-400">Today</p>
+          <SectionTitle icon={<IconTarget />} href="/quests">
+            Active quests
+          </SectionTitle>
+          <p className="mb-2 font-body text-sm font-medium text-mist-400">Today</p>
           <QuestSummaryList quests={activeQuests.daily} emptyTitle="No daily quests" />
-          <p className="mb-2 mt-4 font-data text-caption uppercase tracking-[0.2em] text-mist-400">This week</p>
+          <p className="mb-2 mt-5 font-body text-sm font-medium text-mist-400">This week</p>
           <QuestSummaryList quests={activeQuests.weekly} emptyTitle="All weekly quests done" />
         </section>
       </div>
 
       {/* Character sheet */}
       <section>
-        <h2 className="mb-4 font-display text-display-md text-mist-100">Core Stats</h2>
+        <SectionTitle icon={<IconBolt />}>Core stats</SectionTitle>
         <StatGrid stats={character.stats} />
       </section>
 
       {/* Recognition */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
         <section>
-          <h2 className="mb-4 font-display text-display-md text-mist-100">Recent Achievements</h2>
+          <SectionTitle icon={<IconShield />} href="/achievements">
+            Recent achievements
+          </SectionTitle>
           <RecentAchievementsStrip achievements={recentAchievements} timeZone={timeZone} />
         </section>
         <section>
-          <h2 className="mb-4 font-display text-display-md text-mist-100">Personal Records</h2>
-          <RecentPRsList records={recentPRs} />
+          <SectionTitle icon={<IconTrophy />} href="/records">
+            Personal records
+          </SectionTitle>
+          <RecentPRsList records={recentPRs} unit={weightUnit} />
         </section>
       </div>
 
       {/* History */}
       <section>
-        <h2 className="mb-4 font-display text-display-md text-mist-100">Recent Workouts</h2>
+        <SectionTitle icon={<IconClock />} href="/history">
+          Recent workouts
+        </SectionTitle>
         <RecentHistoryList sessions={recentHistoryItems} timeZone={timeZone} />
       </section>
     </div>

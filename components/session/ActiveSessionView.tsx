@@ -1,8 +1,11 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { ProgressBar } from "@/components/ui/progress";
 import { ErrorMessage } from "@/components/shared/ErrorMessage";
 import { SessionExerciseCard, type SessionExerciseData } from "./SessionExerciseCard";
 import { RestTimer } from "./RestTimer";
@@ -28,6 +31,10 @@ export function ActiveSessionView({ sessionId, workoutName, startedAt, exercises
   const [showRestTimer, setShowRestTimer] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isCompleting, setIsCompleting] = useState(false);
+  // The finish bar is rendered into <body> so it stays pinned to the screen
+  // even inside wrappers that animate (a transform makes "fixed" relative).
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
   const [elapsed, setElapsed] = useState(() => Math.floor((Date.now() - new Date(startedAt).getTime()) / 1000));
 
   useEffect(() => {
@@ -133,20 +140,41 @@ export function ActiveSessionView({ sessionId, workoutName, startedAt, exercises
 
   const minutes = Math.floor(elapsed / 60);
   const seconds = elapsed % 60;
+  const allSets = exercises.flatMap((e) => e.sets);
+  const doneSets = allSets.filter((x) => x.completed).length;
 
   return (
-    <div className="flex flex-col gap-4 pb-24">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="font-display text-display-lg text-mist-100">{workoutName}</h1>
-          <p className="font-data text-body-sm text-mist-400">
-            {minutes}:{seconds.toString().padStart(2, "0")} elapsed
-          </p>
+    <div className="flex flex-col gap-4 pb-28">
+      <Card spotlight={false} className="relative overflow-hidden">
+        <div aria-hidden="true" className="absolute -right-16 -top-16 h-48 w-48 rounded-full bg-gold-500/20 blur-3xl" />
+        <div className="relative flex flex-wrap items-start justify-between gap-4">
+          <div className="min-w-0">
+            <p className="flex items-center gap-2 font-body text-caption font-medium text-gold-500">
+              <span aria-hidden="true" className="relative flex h-2 w-2">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-gold-500 opacity-60 motion-reduce:hidden" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-gold-500" />
+              </span>
+              Workout in progress
+            </p>
+            <h1 className="mt-1 font-display text-[2rem] leading-tight text-mist-100 md:text-display-lg">{workoutName}</h1>
+          </div>
+          <div className="text-right">
+            <p className="font-data text-[2.25rem] leading-none text-mist-100" aria-label="Time elapsed" suppressHydrationWarning>
+              {minutes}:{seconds.toString().padStart(2, "0")}
+            </p>
+            <p className="mt-1 font-body text-caption text-mist-400">elapsed</p>
+          </div>
         </div>
-        <Button type="button" variant="ghost" size="sm" onClick={handleCancel}>
-          Discard
-        </Button>
-      </div>
+        <div className="relative mt-5 flex items-center gap-3">
+          <ProgressBar value={doneSets} max={Math.max(allSets.length, 1)} color="#4ADE80" label="Sets done" />
+          <span className="shrink-0 font-data text-caption text-mist-400">
+            {doneSets}/{allSets.length} sets
+          </span>
+          <Button type="button" variant="ghost" size="sm" onClick={handleCancel} className="shrink-0 hover:text-crimson-500">
+            Discard
+          </Button>
+        </div>
+      </Card>
 
       {showRestTimer && <RestTimer onDismiss={() => setShowRestTimer(false)} />}
 
@@ -166,11 +194,17 @@ export function ActiveSessionView({ sessionId, workoutName, startedAt, exercises
 
       {/* Fixed to the bottom so "finish" is always reachable one-handed,
           above the mobile tab bar (which sits at the very bottom). */}
-      <div className="fixed bottom-16 left-0 right-0 border-t border-void-700 bg-void-950/95 p-4 backdrop-blur md:bottom-0 md:left-60">
-        <Button type="button" onClick={handleComplete} disabled={isCompleting} size="lg" className="w-full">
-          {isCompleting ? "Finishing..." : "Complete Workout"}
-        </Button>
-      </div>
+      {mounted &&
+        createPortal(
+          <div className="glass fixed bottom-[calc(64px+env(safe-area-inset-bottom))] left-0 right-0 z-10 rounded-none border-x-0 border-b-0 p-4 md:bottom-0 md:left-64">
+            <div className="mx-auto max-w-6xl">
+              <Button type="button" onClick={handleComplete} disabled={isCompleting} size="lg" className="w-full">
+                {isCompleting ? "Finishing..." : "Complete workout"}
+              </Button>
+            </div>
+          </div>,
+          document.body
+        )}
     </div>
   );
 }

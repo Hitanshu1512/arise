@@ -1,5 +1,9 @@
 "use client";
 
+import { useState } from "react";
+import { useWeightUnit } from "@/components/shared/WeightUnitProvider";
+import { displayToKg, kgToDisplay, unitLabel } from "@/lib/units";
+
 export interface BuilderExercise {
   exerciseId: string;
   name: string;
@@ -20,11 +24,14 @@ interface WorkoutExerciseRowProps {
 }
 
 const INPUT_CLASSES =
-  "w-full rounded-button border border-void-700 bg-void-950 px-2 py-1.5 font-body text-body-sm text-mist-100 focus:border-ion-500 focus:outline-none";
+  "field w-full rounded-button px-2 py-1.5 font-body text-body-sm text-mist-100";
 
 export function WorkoutExerciseRow({ exercise, index, total, onChange, onRemove, onMove }: WorkoutExerciseRowProps) {
+  // Target weight is kept in kg; the box shows and takes the user's unit.
+  const unit = useWeightUnit();
+  const [weightText, setWeightText] = useState(exercise.targetWeight != null ? String(kgToDisplay(exercise.targetWeight, unit)) : "");
   return (
-    <div className="rounded-card border border-void-700 bg-void-900 p-4">
+    <div className="glass spotlight rounded-card p-4">
       <div className="mb-3 flex items-start justify-between gap-2">
         <p className="font-body text-body-md font-medium text-mist-100">{exercise.name}</p>
         <div className="flex items-center gap-1">
@@ -91,14 +98,17 @@ export function WorkoutExerciseRow({ exercise, index, total, onChange, onRemove,
           />
         </label>
         <label className="flex flex-col gap-1">
-          <span className="font-body text-caption text-mist-400">Weight (opt.)</span>
+          <span className="font-body text-caption text-mist-400">Weight, {unitLabel(unit)} (opt.)</span>
           <input
             type="number"
             min={0}
             step="0.5"
             className={INPUT_CLASSES}
-            value={exercise.targetWeight ?? ""}
-            onChange={(e) => onChange(index, { targetWeight: e.target.value ? Number(e.target.value) : undefined })}
+            value={weightText}
+            onChange={(e) => {
+              setWeightText(e.target.value);
+              onChange(index, { targetWeight: e.target.value ? displayToKg(Number(e.target.value), unit) : undefined });
+            }}
           />
         </label>
       </div>

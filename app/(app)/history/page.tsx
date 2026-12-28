@@ -5,6 +5,8 @@ import { listSessionsForUser, computeSessionSummary } from "@/services/sessionSe
 import { getWorkoutXPForSessions } from "@/services/progressionService";
 import { EmptyState } from "@/components/shared/EmptyState";
 import { formatDuration } from "@/lib/format";
+import { PageHeader } from "@/components/ui/page-header";
+import { IconCheck, IconClock } from "@/components/ui/icons";
 import { formatDate } from "@/lib/datetime";
 import { getUserTimezone } from "@/services/characterService";
 
@@ -21,7 +23,7 @@ export default async function HistoryPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="font-display text-display-lg text-mist-100">Workout History</h1>
+      <PageHeader icon={<IconClock size={24} />} title="Workout History" subtitle="Every workout you finished, newest first." />
 
       {sessions.length === 0 ? (
         <EmptyState
@@ -37,9 +39,12 @@ export default async function HistoryPage() {
               <li key={s.id}>
                 <Link
                   href={`/sessions/${s.id}`}
-                  className="flex items-center justify-between rounded-card border border-void-700 bg-void-900 p-4 shadow-[inset_0_1px_0_0_rgba(241,243,248,0.08)] transition-colors hover:border-ion-500/40"
+                  className="glass spotlight flex items-center gap-4 rounded-card p-4"
                 >
-                  <div>
+                  <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-button bg-verdant-500/10 text-verdant-500">
+                    <IconCheck size={20} />
+                  </span>
+                  <div className="min-w-0 flex-1">
                     <p className="font-body text-body-md font-medium text-mist-100">{s.workoutName}</p>
                     <p className="font-body text-body-sm text-mist-400">
                       {s.completedAt ? formatDate(s.completedAt, timeZone, "weekdayDate") : ""}
@@ -49,7 +54,7 @@ export default async function HistoryPage() {
                     <p className="font-data text-body-sm text-mist-400">
                       {summary.totalSets} {summary.totalSets === 1 ? "set" : "sets"} · {formatDuration(summary.durationSeconds)}
                     </p>
-                    <p className="font-data text-caption text-gold-500">+{xpEarned} XP</p>
+                    <p className="font-data text-body-sm text-gold-500">+{xpEarned} XP</p>
                   </div>
                 </Link>
               </li>

@@ -107,38 +107,38 @@ export function WorkoutBuilder({
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-3">
+      <div className="glass flex flex-col gap-4 rounded-card p-4 md:p-6">
         <label className="flex flex-col gap-1">
-          <span className="font-body text-caption text-mist-400">Workout Name</span>
+          <span className="font-body text-sm font-medium text-mist-400">Workout name</span>
           <input
             type="text"
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="e.g. Push Day"
-            className="rounded-button border border-void-700 bg-void-900 px-3 py-2 font-body text-body-md text-mist-100 focus:border-ion-500 focus:outline-none"
+            className="field rounded-button px-3 py-2 font-body text-body-md text-mist-100"
           />
         </label>
         <label className="flex flex-col gap-1">
-          <span className="font-body text-caption text-mist-400">Description (optional)</span>
+          <span className="font-body text-sm font-medium text-mist-400">Description (optional)</span>
           <textarea
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             rows={2}
-            className="rounded-button border border-void-700 bg-void-900 px-3 py-2 font-body text-body-md text-mist-100 focus:border-ion-500 focus:outline-none"
+            className="field rounded-button px-3 py-2 font-body text-body-md text-mist-100"
           />
         </label>
       </div>
 
       <div className="flex flex-col gap-3">
         <div className="flex items-center justify-between">
-          <h2 className="font-display text-display-md text-mist-100">Exercises</h2>
+          <h2 className="font-display text-xl text-mist-100">Exercises</h2>
           <Button type="button" variant="secondary" size="sm" onClick={() => setShowPicker(true)}>
-            + Add Exercise
+            + Add exercise
           </Button>
         </div>
 
         {exercises.length === 0 && (
-          <p className="rounded-card border border-dashed border-void-700 px-4 py-8 text-center font-body text-body-sm text-mist-400">
+          <p className="rounded-card border border-dashed border-white/10 bg-white/[0.02] px-4 py-8 text-center font-body text-body-sm text-mist-400">
             No exercises added yet.
           </p>
         )}
@@ -160,7 +160,7 @@ export function WorkoutBuilder({
 
       <div className="flex gap-3">
         <Button type="button" onClick={handleSubmit} disabled={isSubmitting}>
-          {isSubmitting ? "Saving..." : mode === "create" ? "Create Workout" : "Save Changes"}
+          {isSubmitting ? "Saving..." : mode === "create" ? "Create workout" : "Save changes"}
         </Button>
         <Button type="button" variant="ghost" onClick={() => router.back()}>
           Cancel

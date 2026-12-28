@@ -8,7 +8,7 @@ export function Skeleton({ className, ...props }: HTMLAttributes<HTMLDivElement>
   return (
     <div
       className={cn(
-        "animate-shimmer rounded-card bg-gradient-to-r from-void-800 via-void-700/40 to-void-800",
+        "animate-shimmer rounded-card border border-white/[0.05] bg-gradient-to-r from-white/[0.03] via-white/[0.07] to-white/[0.03]",
         className
       )}
       {...props}

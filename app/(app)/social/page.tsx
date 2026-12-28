@@ -4,6 +4,8 @@ import { authOptions } from "@/lib/auth";
 import { getFeed, LIMITS } from "@/services/socialService";
 import { SocialTabs } from "@/components/social/SocialTabs";
 import { FeedWithMore } from "@/components/social/FeedWithMore";
+import { PageHeader } from "@/components/ui/page-header";
+import { IconUsers } from "@/components/ui/icons";
 
 export const dynamic = "force-dynamic";
 
@@ -15,16 +17,19 @@ export default async function FeedPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-1">
-        <h1 className="font-display text-display-lg text-mist-100">Social</h1>
-        <p className="font-body text-body-sm text-mist-400">
-          Your activity, plus what friends and squad-mates share. Choose what you share on your{" "}
-          <Link href="/profile#sharing" className="text-ion-500 hover:underline">
-            profile
-          </Link>
-          .
-        </p>
-      </div>
+      <PageHeader
+        icon={<IconUsers size={24} />}
+        title="Social"
+        subtitle={
+          <>
+            Your activity, plus what friends and squad-mates share. Choose what you share in{" "}
+            <Link href="/settings#sharing" className="text-ion-500 hover:underline">
+              Settings
+            </Link>
+            .
+          </>
+        }
+      />
       <SocialTabs />
       <FeedWithMore initial={JSON.parse(JSON.stringify(items))} pageSize={LIMITS.FEED_PAGE} />
     </div>

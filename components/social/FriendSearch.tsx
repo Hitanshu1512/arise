@@ -52,11 +52,11 @@ export function FriendSearch() {
         onChange={(e) => setQ(e.target.value)}
         placeholder="Start typing a username"
         autoComplete="off"
-        className="rounded-button border border-void-700 bg-void-950 px-3 py-2 font-body text-body-md text-mist-100 focus:border-ion-500 focus:outline-none"
+        className="field rounded-button px-3 py-2 font-body text-body-md text-mist-100"
       />
       {message && <p className="font-body text-body-sm text-verdant-500" role="status">{message}</p>}
       {results.length > 0 && (
-        <ul className="flex flex-col divide-y divide-void-700 rounded-card border border-void-700" data-testid="search-results">
+        <ul className="flex flex-col divide-y divide-white/[0.06] rounded-card border border-white/[0.08]" data-testid="search-results">
           {results.map((r) => (
             <li key={r.username} className="flex items-center justify-between gap-3 px-4 py-3">
               <span className="font-body text-body-md text-mist-100">{r.username}</span>

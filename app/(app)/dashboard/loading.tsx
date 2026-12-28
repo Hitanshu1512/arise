@@ -5,7 +5,7 @@ import { Skeleton } from "@/components/shared/Skeleton";
 export default function DashboardLoading() {
   return (
     <div className="flex flex-col gap-8">
-      <Skeleton className="h-40 w-full" />
+      <Skeleton className="h-72 w-full rounded-[20px]" />
       <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
         <Skeleton className="h-24" />
         <Skeleton className="h-24" />

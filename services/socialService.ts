@@ -206,6 +206,8 @@ export async function listFriendsPage(viewerId: string) {
 
 async function feedFor(viewerId: string, ownerIds: string[], before?: Date) {
   const others = ownerIds.filter((id) => id !== viewerId);
+  // Records are written in the viewer's own unit (stored values are kg).
+  const unit = (await db.user.findUnique({ where: { id: viewerId }, select: { weightUnit: true } }))?.weightUnit ?? "KG";
   const includeSelf = ownerIds.includes(viewerId);
   const events = await db.activityEvent.findMany({
     where: {
@@ -228,7 +230,7 @@ async function feedFor(viewerId: string, ownerIds: string[], before?: Date) {
     username: e.user.username,
     isMine: e.userId === viewerId,
     type: e.type,
-    text: describeActivity(e.type as ActivityTypeName, e.payload as Record<string, unknown>),
+    text: describeActivity(e.type as ActivityTypeName, e.payload as Record<string, unknown>, unit),
     createdAt: e.createdAt,
     kudosCount: e._count.kudos,
     kudosGiven: e.kudos.length > 0,

@@ -13,7 +13,7 @@ const STAGES = [
   { when: "Year 2", rank: "S", level: 78, title: "Ironbound", note: "Top rank. From here the work is keeping it.", stats: { Strength: 498, Endurance: 412, Agility: 355, Vitality: 460 } },
 ] as const;
 const MAX = 500;
-const STAT_COLORS: Record<string, string> = { Strength: "#E8B04B", Endurance: "#4ADE80", Agility: "#38BDF8", Vitality: "#FB3D71" };
+import { STAT_COLORS } from "@/config/stat-colors";
 
 function StageCard({ stage }: { stage: (typeof STAGES)[number] }) {
   const { ref, inView } = useInView<HTMLLIElement>(0.4);

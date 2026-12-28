@@ -23,6 +23,7 @@ model User {
   emailVerified DateTime?
   image         String?
   timezone      String    @default("Asia/Kolkata") // IANA name; decides streak days and daily/weekly quest windows
+  weightUnit    WeightUnit @default(KG) // display/entry unit only; weights are always stored in kg
   createdAt     DateTime  @default(now())
 
   // Community (Phase 4). Profiles are friends-only; each switch decides
@@ -52,6 +53,11 @@ model User {
   kudos                  Kudos[]
   ownedSquads            Squad[]
   squadMemberships       SquadMember[]
+}
+
+enum WeightUnit {
+  KG
+  LB
 }
 
 model Account {

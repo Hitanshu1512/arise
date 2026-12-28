@@ -2,6 +2,10 @@
 
 import { SetRow, type SetData } from "./SetRow";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { IconPlus } from "@/components/ui/icons";
+import { useWeightUnit } from "@/components/shared/WeightUnitProvider";
+import { formatWeight } from "@/lib/units";
 
 export interface SessionExerciseData {
   id: string; // SessionExercise id
@@ -24,6 +28,7 @@ interface SessionExerciseCardProps {
 }
 
 export function SessionExerciseCard({ exercise, onAddSet, onUpdateSet, onDeleteSet }: SessionExerciseCardProps) {
+  const unit = useWeightUnit();
   const targetLabel = [
     exercise.targetSets ? `${exercise.targetSets} sets` : null,
     exercise.targetRepsMin && exercise.targetRepsMax
@@ -34,16 +39,28 @@ export function SessionExerciseCard({ exercise, onAddSet, onUpdateSet, onDeleteS
   ]
     .filter(Boolean)
     .join(" × ");
+  const targetWeight = exercise.targetWeight ? ` @ ${formatWeight(exercise.targetWeight, unit)}` : "";
+  const done = exercise.sets.filter((s) => s.completed).length;
 
   return (
-    <div className="rounded-card border border-void-700 bg-void-900 p-4">
-      <div className="mb-1 flex items-start justify-between gap-2">
-        <p className="font-body text-body-md font-medium text-mist-100">{exercise.exerciseName}</p>
+    <Card spotlight={false} className="p-4 md:p-5">
+      <div className="mb-2 flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <p className="font-display text-lg text-mist-100">{exercise.exerciseName}</p>
+          {(targetLabel || targetWeight) && (
+            <p className="font-body text-caption text-mist-400">
+              Target: {targetLabel}
+              {targetWeight}
+            </p>
+          )}
+        </div>
+        <span className="shrink-0 rounded-full border border-white/10 bg-white/[0.03] px-2.5 py-1 font-data text-caption text-mist-400">
+          {done}/{exercise.sets.length} done
+        </span>
       </div>
-      {targetLabel && <p className="font-body text-caption text-mist-400">Target: {targetLabel}</p>}
       {exercise.previousPerformance && (
-        <p className="font-body text-caption text-ion-500">
-          Last time: {exercise.previousPerformance.weight ?? "–"} × {exercise.previousPerformance.reps ?? "–"}
+        <p className="mb-1 font-body text-caption text-ion-500">
+          Last time: {exercise.previousPerformance.weight != null ? formatWeight(exercise.previousPerformance.weight, unit) : "–"} × {exercise.previousPerformance.reps ?? "–"}
         </p>
       )}
       {exercise.notes && <p className="mt-1 font-body text-caption text-mist-400">&ldquo;{exercise.notes}&rdquo;</p>}
@@ -54,15 +71,9 @@ export function SessionExerciseCard({ exercise, onAddSet, onUpdateSet, onDeleteS
         ))}
       </div>
 
-      <Button
-        type="button"
-        variant="ghost"
-        size="sm"
-        className="mt-2"
-        onClick={() => onAddSet(exercise.id)}
-      >
-        + Add Set
+      <Button type="button" variant="ghost" size="sm" className="mt-2" onClick={() => onAddSet(exercise.id)}>
+        <IconPlus size={16} /> Add set
       </Button>
-    </div>
+    </Card>
   );
 }

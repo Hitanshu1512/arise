@@ -42,7 +42,7 @@ export function TimezoneSelect({ current, options }: TimezoneSelectProps) {
 
   return (
     <div className="flex flex-col gap-2">
-      <label htmlFor="timezone" className="font-body text-caption uppercase tracking-wide text-mist-400">
+      <label htmlFor="timezone" className="font-body text-body-md text-mist-100">
         Timezone
       </label>
       <select
@@ -50,7 +50,7 @@ export function TimezoneSelect({ current, options }: TimezoneSelectProps) {
         value={value}
         disabled={status === "saving"}
         onChange={(e) => handleChange(e.target.value)}
-        className="rounded-button border border-void-700 bg-void-950 px-3 py-2 font-body text-body-md text-mist-100 focus:border-ion-500 focus:outline-none"
+        className="field rounded-button px-3 py-2.5 font-body text-body-md text-mist-100"
       >
         {options.map((tz) => (
           <option key={tz} value={tz}>

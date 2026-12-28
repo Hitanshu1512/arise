@@ -7,6 +7,9 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { ErrorMessage } from "@/components/shared/ErrorMessage";
+import { Field } from "@/components/ui/field";
+import { BrandMark } from "@/components/nav/BrandMark";
+import Link from "next/link";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -34,48 +37,31 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-void-950 px-4">
-      <Card className="w-full max-w-sm">
-        <h1 className="mb-6 font-display text-display-md text-mist-100">Sign in to {APP_NAME}</h1>
-        <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-          <div className="flex flex-col gap-1">
-            <label htmlFor="email" className="font-body text-caption text-mist-400">
-              Email
-            </label>
-            <input
-              id="email"
-              type="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="rounded-button border border-void-700 bg-void-950 px-3 py-2 font-body text-body-md text-mist-100 focus:border-ion-500 focus:outline-none"
-            />
-          </div>
-          <div className="flex flex-col gap-1">
-            <label htmlFor="password" className="font-body text-caption text-mist-400">
-              Password
-            </label>
-            <input
-              id="password"
-              type="password"
-              required
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="rounded-button border border-void-700 bg-void-950 px-3 py-2 font-body text-body-md text-mist-100 focus:border-ion-500 focus:outline-none"
-            />
-          </div>
+    <div>
+      <div className="mb-8 lg:hidden">
+        <Link href="/" className="inline-flex items-center gap-2">
+          <BrandMark size={28} />
+          <span className="font-display text-xl tracking-wide text-mist-100">{APP_NAME}</span>
+        </Link>
+      </div>
+      <h1 className="text-sheen font-display text-display-lg font-semibold">Welcome back</h1>
+      <p className="mb-8 mt-2 font-body text-base text-mist-400">Sign in to {APP_NAME} and pick up where you left off.</p>
+      <Card spotlight={false} className="p-6 md:p-8">
+        <form onSubmit={handleSubmit} className="flex flex-col gap-5">
+          <Field label="Email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+          <Field label="Password" type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
           {error && <ErrorMessage message={error} />}
-          <Button type="submit" disabled={isSubmitting}>
+          <Button type="submit" size="lg" disabled={isSubmitting}>
             {isSubmitting ? "Signing in..." : "Sign in"}
           </Button>
         </form>
-        <p className="mt-4 text-center font-body text-body-sm text-mist-400">
-          No account?{" "}
-          <a href="/signup" className="text-ion-500">
-            Create one
-          </a>
-        </p>
       </Card>
+      <p className="mt-6 text-center font-body text-body-sm text-mist-400">
+        New here?{" "}
+        <Link href="/signup" className="font-medium text-ion-500 hover:underline">
+          Create your character
+        </Link>
+      </p>
     </div>
   );
 }

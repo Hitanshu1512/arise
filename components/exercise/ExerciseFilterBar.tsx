@@ -6,7 +6,7 @@ import { enumToLabel } from "@/lib/format";
 import { CATEGORY_OPTIONS, MUSCLE_GROUP_OPTIONS, EQUIPMENT_OPTIONS, DIFFICULTY_OPTIONS } from "./filter-options";
 
 const SELECT_CLASSES =
-  "rounded-button border border-void-700 bg-void-900 px-3 py-2 font-body text-body-sm text-mist-100 focus:border-ion-500 focus:outline-none";
+  "field rounded-button px-3 py-2 font-body text-body-sm text-mist-100";
 
 /**
  * Filters live in the URL (searchParams), not local component state — the
@@ -54,7 +54,7 @@ export function ExerciseFilterBar() {
     searchParams.get("search");
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="glass flex flex-col gap-3 rounded-card p-4">
       <input
         type="text"
         placeholder="Search exercises..."

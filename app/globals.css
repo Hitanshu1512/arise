@@ -3,6 +3,18 @@
 @tailwind utilities;
 
 @layer base {
+  html {
+    color-scheme: dark; /* native controls (selects, scrollbars) match the theme */
+  }
+  input[type="number"]::-webkit-inner-spin-button,
+  input[type="number"]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+  input[type="number"] {
+    -moz-appearance: textfield;
+    appearance: textfield;
+  }
   body {
     @apply bg-void-950 text-mist-100 font-body antialiased;
   }
@@ -43,4 +55,153 @@
   .animate-rank-reveal {
     animation: none;
   }
+}
+
+/* ───────────────────────── App-wide look (signed-in pages and auth) ─────────
+   Matches the landing page: deep void background with soft ion/gold light,
+   a faint grid, glass panels, and a glow that follows the cursor. */
+
+/* Surfaces live in the components layer so utilities (border-0, rounded-none, !border-*) can override them. */
+@layer components {
+  /* Glass panel: the base surface for cards, the sidebar and dialogs. */
+  .glass {
+    background-color: rgba(18, 23, 42, 0.62);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    backdrop-filter: blur(14px) saturate(140%);
+    border: 1px solid rgba(241, 243, 248, 0.07);
+    box-shadow: inset 0 1px 0 0 rgba(241, 243, 248, 0.06), 0 10px 30px -18px rgba(0, 0, 0, 0.7);
+  }
+  .field {
+    background-color: rgba(10, 14, 26, 0.7);
+    border: 1px solid rgba(241, 243, 248, 0.09);
+    transition: border-color 150ms ease, box-shadow 150ms ease;
+  }
+  .field:focus {
+    outline: none;
+    border-color: rgba(124, 92, 255, 0.8);
+    box-shadow: 0 0 0 3px rgba(124, 92, 255, 0.22);
+  }
+}
+
+@property --spot {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+/* Fixed background layer behind every signed-in page. */
+.app-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -10;
+  pointer-events: none;
+  background:
+    radial-gradient(60rem 36rem at 85% -10%, rgba(124, 92, 255, 0.16), transparent 60%),
+    radial-gradient(46rem 30rem at -10% 110%, rgba(232, 176, 75, 0.08), transparent 60%),
+    radial-gradient(40rem 26rem at 50% 50%, rgba(56, 189, 248, 0.04), transparent 70%),
+    #0a0e1a;
+}
+.app-bg::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(124, 92, 255, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(124, 92, 255, 0.07) 1px, transparent 1px);
+  background-size: 56px 56px;
+  -webkit-mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 30%, transparent 75%);
+  mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 30%, transparent 75%);
+}
+/* The cursor glow: a soft light that trails the pointer. */
+.app-bg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 400ms ease;
+  background: radial-gradient(520px circle at var(--cx, 50%) var(--cy, 50%), rgba(124, 92, 255, 0.10), rgba(232, 176, 75, 0.03) 40%, transparent 65%);
+}
+html[data-pointer="active"]:not([data-cursor="off"]) .app-bg::after {
+  opacity: 1;
+}
+
+
+
+/* Spotlight: cards light up under the cursor (position set by PointerEffects). */
+[data-spotlight],
+.spotlight {
+  background-image: radial-gradient(280px circle at var(--mx, 50%) var(--my, 50%), rgba(124, 92, 255, calc(var(--spot) * 0.14)), transparent 70%);
+  transition: --spot 300ms ease, border-color 200ms ease, box-shadow 200ms ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  html:not([data-cursor="off"]) [data-spotlight]:hover,
+  html:not([data-cursor="off"]) .spotlight:hover {
+    --spot: 1;
+    border-color: rgba(124, 92, 255, 0.32);
+  }
+}
+
+/* Tilt: a gentle lean toward the cursor on hero cards. */
+[data-tilt] {
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 300ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  will-change: transform;
+}
+
+/* Headline sheen shared with the landing page. */
+.text-sheen {
+  background: linear-gradient(100deg, #f1f3f8 0%, #f1f3f8 38%, #c9b8ff 48%, #ffe2a6 52%, #f1f3f8 62%, #f1f3f8 100%);
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: app-sheen 9s ease-in-out infinite;
+}
+@keyframes app-sheen {
+  0%, 25% { background-position: 100% 0; }
+  65%, 100% { background-position: 0% 0; }
+}
+
+/* Progress fill with a soft glow in its own colour (set --bar on the fill). */
+.bar-fill {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--bar, #7c5cff) 70%, #ffffff 0%), var(--bar, #7c5cff));
+  box-shadow: 0 0 12px -2px var(--bar, #7c5cff);
+  transition: width 600ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* Page entrance: one short fade when you open a page, so navigation feels
+   like it landed. Nothing else animates on its own. */
+@keyframes page-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+.page-in {
+  animation: page-in 320ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+
+
+
+/* Reduced motion: the device setting, or "Reduce motion" in Settings. */
+@media (prefers-reduced-motion: reduce) {
+  .text-sheen, .page-in { animation: none; }
+  [data-tilt] { transform: none; transition: none; }
+}
+html[data-motion="reduce"] *,
+html[data-motion="reduce"] *::before,
+html[data-motion="reduce"] *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  animation-delay: 0ms !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
+}
+html[data-motion="reduce"] [data-tilt] { transform: none; }
+
+/* Orbits on the sign-in art. */
+@keyframes auth-spin { to { transform: rotate(360deg); } }
+.auth-orbit { animation: auth-spin 80s linear infinite; transform-origin: 200px 200px; }
+.auth-orbit-reverse { animation: auth-spin 120s linear infinite reverse; transform-origin: 200px 200px; }
+@media (prefers-reduced-motion: reduce) {
+  .auth-orbit, .auth-orbit-reverse { animation: none; }
 }

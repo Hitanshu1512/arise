@@ -64,10 +64,10 @@ export function SkillNodeCard({ nodeKey, name, description, cost, titleReward, x
       data-skill={nodeKey}
       data-status={status}
       className={cn(
-        "flex flex-col gap-2 rounded-card border bg-void-900 p-3",
-        status === "UNLOCKED" && "border-gold-500/50",
-        status === "AVAILABLE" && "border-ion-500/60",
-        status === "LOCKED" && "border-void-700 opacity-80"
+        "glass spotlight flex flex-col gap-2 rounded-card p-3.5",
+        status === "UNLOCKED" && "!border-gold-500/50 shadow-[0_0_24px_-10px_rgba(232,176,75,0.75)]",
+        status === "AVAILABLE" && "!border-ion-500/60 shadow-[0_0_24px_-10px_rgba(124,92,255,0.9)]",
+        status === "LOCKED" && "opacity-70"
       )}
     >
       <div className="flex items-start justify-between gap-2">

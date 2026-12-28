@@ -1,3 +1,5 @@
+import { formatWeight, type WeightUnit } from "@/lib/units";
+
 // Converts SCREAMING_SNAKE_CASE enum values (as stored/filtered in the DB)
 // into readable labels for display — e.g. "FULL_BODY" -> "Full Body".
 // One place for this so every component renders enums identically.
@@ -23,23 +25,17 @@ export function prMetricLabel(metricType: string): string {
 /** Formats a PR value with a unit suited to its metric type. Weight-based
  * metrics round to 1 decimal (loads are often fractional, e.g. 62.5kg);
  * rep counts are always whole numbers. */
-export function formatPRValue(metricType: string, value: number): string {
+export function formatPRValue(metricType: string, value: number, unit: WeightUnit = "KG"): string {
   switch (metricType) {
     case "MAX_REPS":
       return `${Math.round(value)} reps`;
     case "MAX_WEIGHT":
-      return `${roundToOneDecimal(value)} kg`;
     case "MAX_VOLUME":
-      return `${roundToOneDecimal(value)} kg`;
     case "ESTIMATED_1RM":
-      return `${roundToOneDecimal(value)} kg`;
+      return formatWeight(value, unit);
     default:
       return `${value}`;
   }
-}
-
-function roundToOneDecimal(value: number): number {
-  return Math.round(value * 10) / 10;
 }
 
 // Centralized so exercise category never gets a different badge treatment
