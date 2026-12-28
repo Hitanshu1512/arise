@@ -1,9 +1,10 @@
+import { APP_NAME } from "@/lib/brand";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { ARTICLES, readingMinutes } from "@/content/articles";
 import { RANKS } from "@/components/ascension/rank";
 
-export const metadata: Metadata = { title: "Articles · ARISE", description: "Short, plain guides to training, recovery and how ARISE works." };
+export const metadata: Metadata = { title: `Articles · ${APP_NAME}`, description: `Short, plain guides to training, recovery and how ${APP_NAME} works.` };
 
 export default function ArticlesPage() {
   return (

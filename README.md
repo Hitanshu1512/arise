@@ -1,4 +1,6 @@
-# ARISE
+# Uprank
+
+*Rise. Train. Transform.*
 
 An RPG-style fitness tracker. You log workouts, earn XP, level up, grow four
 stats (Strength, Endurance, Agility, Vitality), set personal records, clear
@@ -34,7 +36,7 @@ npm run dev                 # http://localhost:3000
 If Prisma says `Environment variable not found: DATABASE_URL`, the `.env`
 file is missing or not in the project root.
 
-## Already have an ARISE database?
+## Already have a database from an earlier version?
 
 This version adds PR baselines, the user timezone, Skill Trees and skill XP
 bonuses to the schema. Upgrade without losing data:

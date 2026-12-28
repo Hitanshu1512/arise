@@ -2,7 +2,7 @@ import Link from "next/link";
 import { getServerSession } from "next-auth";
 import { redirect } from "next/navigation";
 import { authOptions } from "@/lib/auth";
-import { APP_NAME } from "@/lib/brand";
+import { APP_NAME, APP_TAGLINE } from "@/lib/brand";
 import { LevelUpDemo } from "@/components/landing/LevelUpDemo";
 import { HeroParticles } from "@/components/landing/HeroParticles";
 import { HeroToasts } from "@/components/landing/HeroToasts";
@@ -49,10 +49,10 @@ export default async function HomePage() {
         <div className="mx-auto grid max-w-6xl items-center gap-14 px-6 pb-24 pt-6 md:min-h-[78vh] md:grid-cols-[1.1fr_1fr] md:pt-10">
           <div className="flex flex-col gap-7">
             <h1 className={`max-w-[15ch] font-display text-[2.9rem] leading-[1.0] [text-wrap:balance] md:text-[4.6rem] ${styles.sheen}`}>
-              Every set you log moves you up a level.
+              {APP_TAGLINE}
             </h1>
             <p className="max-w-[46ch] font-body text-body-md text-mist-400 md:text-lg">
-              {APP_NAME} turns your workouts into XP, levels and ranks. Log sets as you train, watch four stats grow, and
+              Every set you log moves you up a level. {APP_NAME} turns your workouts into XP, levels and ranks. Log sets as you train, watch four stats grow, and
               climb from E-Rank to S-Rank. Free, in your browser.
             </p>
             <div className="flex flex-wrap gap-3">

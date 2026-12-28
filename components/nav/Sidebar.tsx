@@ -1,5 +1,6 @@
 "use client";
 
+import { APP_NAME } from "@/lib/brand";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
@@ -21,7 +22,7 @@ export function Sidebar({ level, currentXP, xpToNextLevel }: SidebarProps) {
     <aside className="hidden md:flex md:w-60 md:flex-col md:border-r md:border-void-700 md:bg-void-900 md:p-4">
       <div className="mb-8 flex items-center gap-3 px-2">
         <RankBadge level={level} currentXP={currentXP} xpToNextLevel={xpToNextLevel} />
-        <span className="font-display text-display-md text-mist-100">ARISE</span>
+        <span className="font-display text-display-md text-mist-100">{APP_NAME}</span>
       </div>
       <nav className="flex flex-col gap-1">
         {NAV_ITEMS.map((item) => {

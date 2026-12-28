@@ -1,5 +1,6 @@
 "use client";
 
+import { APP_NAME } from "@/lib/brand";
 import { useState, type FormEvent } from "react";
 import { signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
@@ -35,7 +36,7 @@ export default function LoginPage() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-void-950 px-4">
       <Card className="w-full max-w-sm">
-        <h1 className="mb-6 font-display text-display-md text-mist-100">Sign in to ARISE</h1>
+        <h1 className="mb-6 font-display text-display-md text-mist-100">Sign in to {APP_NAME}</h1>
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
           <div className="flex flex-col gap-1">
             <label htmlFor="email" className="font-body text-caption text-mist-400">

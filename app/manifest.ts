@@ -1,12 +1,12 @@
 import type { MetadataRoute } from "next";
-import { APP_NAME } from "@/lib/brand";
+import { APP_NAME, APP_TAGLINE } from "@/lib/brand";
 
 // Makes the site installable as a home-screen app ("Add to Home Screen").
 export default function manifest(): MetadataRoute.Manifest {
   return {
     name: APP_NAME,
     short_name: APP_NAME,
-    description: "Your fitness progression system.",
+    description: `${APP_TAGLINE} Your fitness progression system.`,
     start_url: "/dashboard",
     scope: "/",
     display: "standalone",

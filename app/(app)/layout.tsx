@@ -1,3 +1,4 @@
+import { APP_NAME } from "@/lib/brand";
 import { getServerSession } from "next-auth";
 import { redirect } from "next/navigation";
 import { authOptions } from "@/lib/auth";
@@ -32,7 +33,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       <Sidebar level={level} currentXP={currentXP} xpToNextLevel={xpToNextLevel} />
       <div className="flex flex-1 flex-col">
         <header className="flex items-center justify-between border-b border-void-700 bg-void-900 px-4 py-3 md:hidden">
-          <span className="font-display text-display-md text-mist-100">ARISE</span>
+          <span className="font-display text-display-md text-mist-100">{APP_NAME}</span>
           <RankBadge level={level} currentXP={currentXP} xpToNextLevel={xpToNextLevel} />
         </header>
         {activeSession && (

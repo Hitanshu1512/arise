@@ -1,4 +1,4 @@
-// ARISE service worker. Deliberately small:
+// Uprank service worker. Deliberately small:
 // - pages are always fetched from the network (they hold your data), and only
 //   when the network fails do we show the offline page;
 // - hashed build files and icons are cached, so the app shell loads fast;

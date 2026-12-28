@@ -1,3 +1,4 @@
+import { APP_NAME, APP_TAGLINE } from "@/lib/brand";
 import type { Metadata, Viewport } from "next";
 import { Chakra_Petch, Inter, JetBrains_Mono } from "next/font/google";
 import { SessionProvider } from "@/components/shared/SessionProvider";
@@ -24,10 +25,10 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "ARISE",
+  title: `${APP_NAME} — ${APP_TAGLINE}`,
   description: "Your fitness progression system.",
-  applicationName: "ARISE",
-  appleWebApp: { capable: true, title: "ARISE", statusBarStyle: "black" },
+  applicationName: APP_NAME,
+  appleWebApp: { capable: true, title: APP_NAME, statusBarStyle: "black" },
   icons: {
     icon: [{ url: "/favicon-32.png", sizes: "32x32", type: "image/png" }, { url: "/icon-192.png", sizes: "192x192", type: "image/png" }],
     apple: [{ url: "/apple-touch-icon.png", sizes: "180x180" }],

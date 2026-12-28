@@ -1,3 +1,4 @@
+import { APP_NAME } from "@/lib/brand";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
@@ -9,7 +10,7 @@ export const dynamic = "force-dynamic";
 
 export function generateMetadata({ params }: { params: { slug: string } }): Metadata {
   const a = getArticle(params.slug);
-  return a ? { title: `${a.title} · ARISE`, description: a.summary } : {};
+  return a ? { title: `${a.title} · ${APP_NAME}`, description: a.summary } : {};
 }
 
 export default function ArticlePage({ params }: { params: { slug: string } }) {
