@@ -1,6 +1,7 @@
 import { RANKS } from "@/components/ascension/rank";
 import { AddLibraryWorkoutButton } from "./AddLibraryWorkoutButton";
 import { RankEmblem } from "@/components/landing/RankEmblem";
+import { repsLabel } from "@/config/workout-library";
 
 interface LibraryWorkoutCardProps {
   workout: {
@@ -9,7 +10,7 @@ interface LibraryWorkoutCardProps {
     focus: string;
     description: string;
     grade: string;
-    exercises: Array<{ exercise: string; sets: number; repsMin: number; repsMax: number }>;
+    exercises: Array<{ exercise: string; sets: number; repsMin?: number; repsMax?: number; note?: string }>;
   };
   buttonLabel?: string;
 }
@@ -39,12 +40,13 @@ export function LibraryWorkoutCard({ workout, buttonLabel }: LibraryWorkoutCardP
       </div>
       <p className="relative font-body text-body-sm text-mist-400">{workout.description}</p>
       <ul className="relative flex flex-col gap-1.5 rounded-button border border-white/[0.06] bg-void-950/40 p-3">
-        {workout.exercises.map((e) => (
-          <li key={e.exercise} className="flex items-baseline justify-between gap-3 font-body text-body-sm text-mist-100">
-            <span>{e.exercise}</span>
-            <span className="font-data text-caption text-mist-400">
-              {e.sets} × {e.repsMin === e.repsMax ? e.repsMin : `${e.repsMin}–${e.repsMax}`}
+        {workout.exercises.map((e, i) => (
+          <li key={`${e.exercise}-${i}`} className="flex items-baseline justify-between gap-3 font-body text-body-sm text-mist-100">
+            <span className="min-w-0">
+              {e.exercise}
+              {e.note && <span className="block font-body text-caption text-mist-600">{e.note}</span>}
             </span>
+            <span className="shrink-0 font-data text-caption text-mist-400">{repsLabel(e)}</span>
           </li>
         ))}
       </ul>

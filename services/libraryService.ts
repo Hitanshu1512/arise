@@ -2,6 +2,8 @@ import { db } from "@/lib/db";
 import { WORKOUT_LIBRARY, getLibraryWorkout, gradeForDifficulty } from "@/config/workout-library";
 import { createWorkout } from "@/services/workoutService";
 
+const UNGRADED = new Set(["Warm-Up", "Stretching"]);
+
 async function exercisesByName(names: string[]) {
   const rows = await db.exercise.findMany({
     where: { name: { in: names }, isCustom: false },
@@ -17,8 +19,11 @@ export async function listLibraryWorkouts() {
   return WORKOUT_LIBRARY.flatMap((w) => {
     const found = w.exercises.map((e) => byName.get(e.exercise));
     if (found.some((f) => !f)) return [];
-    const avg = found.reduce((sum, f) => sum + f!.difficulty, 0) / found.length;
-    return [{ ...w, grade: gradeForDifficulty(avg) }];
+    // Warm-up and stretching bookend every gym day; they'd drag every grade down.
+    const graded = found.filter((f) => !UNGRADED.has(f!.name));
+    const pool = graded.length ? graded : found;
+    const avg = pool.reduce((sum, f) => sum + f!.difficulty, 0) / pool.length;
+    return [{ ...w, group: w.group ?? "starter", grade: gradeForDifficulty(avg) }];
   });
 }
 
@@ -36,6 +41,7 @@ export async function addLibraryWorkout(userId: string, key: string) {
       targetSets: e.sets,
       targetRepsMin: e.repsMin,
       targetRepsMax: e.repsMax,
+      notes: e.note,
     })),
   });
 }

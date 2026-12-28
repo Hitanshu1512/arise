@@ -1,3 +1,4 @@
+import { GYM_EXERCISES } from "./gym-exercises";
 import { PrismaClient, ExerciseCategory, MuscleGroup, Equipment, RequirementType, Prisma } from "@prisma/client";
 
 const prisma = new PrismaClient();
@@ -46,7 +47,7 @@ async function main() {
   // name is now @unique at the schema level, so this upsert is a true
   // idempotent seed — safe to re-run without the old findFirst-then-create
   // workaround.
-  for (const exercise of EXERCISES) {
+  for (const exercise of [...EXERCISES, ...GYM_EXERCISES]) {
     await prisma.exercise.upsert({
       where: { name: exercise.name },
       update: {},

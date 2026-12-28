@@ -55,7 +55,7 @@ test("current streak: alive today or yesterday, ended after a missed day", () =>
 });
 
 import { readFileSync } from "node:fs";
-import { WORKOUT_LIBRARY, gradeForDifficulty, getLibraryWorkout } from "@/config/workout-library";
+import { WORKOUT_LIBRARY, gradeForDifficulty, getLibraryWorkout, repsLabel } from "@/config/workout-library";
 test("library: grades from average difficulty", () => {
   assert.equal(gradeForDifficulty(1), "E");
   assert.equal(gradeForDifficulty(1.67), "D");
@@ -64,7 +64,7 @@ test("library: grades from average difficulty", () => {
   assert.equal(gradeForDifficulty(5), "A");
 });
 test("library: every template uses seeded exercises, unique keys, valid targets", () => {
-  const seed = readFileSync("prisma/seed.ts", "utf8");
+  const seed = readFileSync("prisma/seed.ts", "utf8") + readFileSync("prisma/gym-exercises.ts", "utf8");
   const keys = new Set<string>();
   for (const w of WORKOUT_LIBRARY) {
     assert.ok(!keys.has(w.key), `duplicate key ${w.key}`);
@@ -72,8 +72,33 @@ test("library: every template uses seeded exercises, unique keys, valid targets"
     assert.ok(w.exercises.length > 0);
     for (const e of w.exercises) {
       assert.ok(seed.includes(`name: ${JSON.stringify(e.exercise)}`) || seed.includes(`name: "${e.exercise}"`), `${e.exercise} not seeded`);
-      assert.ok(e.sets >= 1 && e.sets <= 20 && e.repsMin >= 1 && e.repsMin <= e.repsMax && e.repsMax <= 200);
+      assert.ok(e.sets >= 1 && e.sets <= 20, `${w.key} ${e.exercise} sets`);
+      if (e.repsMin != null) assert.ok(e.repsMin >= 1 && e.repsMin <= 200, `${w.key} ${e.exercise} repsMin`);
+      if (e.repsMax != null) assert.ok(e.repsMin != null && e.repsMin <= e.repsMax && e.repsMax <= 200, `${w.key} ${e.exercise} repsMax`);
+      if (e.note) assert.ok(e.note.length <= 300);
     }
+    assert.ok(w.name.length <= 80 && w.description.length <= 500);
+    assert.equal(new Set(w.exercises.map((e) => e.exercise)).size, w.exercises.length, `${w.key} repeats an exercise`);
   }
   assert.equal(getLibraryWorkout("nope"), undefined);
+});
+
+test("library: the two weekly plans, six days each, warm-up first and stretching last", () => {
+  for (const group of ["single", "double"] as const) {
+    const days = WORKOUT_LIBRARY.filter((w) => w.group === group);
+    assert.equal(days.length, 6, group);
+    assert.deepEqual(days.map((d) => d.name.slice(0, 3)), ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]);
+    for (const d of days) {
+      assert.equal(d.exercises[0]!.exercise, "Warm-Up");
+      assert.equal(d.exercises.at(-1)!.exercise, "Stretching");
+    }
+  }
+  const pushUps = getLibraryWorkout("single-tue-chest")!.exercises.find((e) => e.exercise === "Push-Up")!;
+  assert.equal(repsLabel(pushUps), "4 × 20");
+  const pullUps = getLibraryWorkout("double-mon-back-biceps")!.exercises.find((e) => e.exercise === "Pull-Up")!;
+  assert.equal(repsLabel(pullUps), "3 × 6+");
+  assert.match(pullUps.note!, /At least 6/);
+  assert.equal(repsLabel(getLibraryWorkout("single-sat-max-power")!.exercises[1]!), "3 × max");
+  assert.equal(repsLabel({ sets: 3, repsMin: 10, repsMax: 12 }), "3 × 10–12");
+  assert.equal(getLibraryWorkout("single-fri-arms")!.exercises.length, 12);
 });
