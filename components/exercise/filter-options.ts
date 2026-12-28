@@ -16,6 +16,7 @@ export const MUSCLE_GROUP_OPTIONS = [
   "HAMSTRINGS",
   "GLUTES",
   "CALVES",
+  "NECK",
   "FULL_BODY",
 ] as const;
 

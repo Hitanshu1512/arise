@@ -17,6 +17,7 @@ export const muscleGroupEnum = z.enum([
   "HAMSTRINGS",
   "GLUTES",
   "CALVES",
+  "NECK",
   "FULL_BODY",
 ]);
 export const equipmentEnum = z.enum([

@@ -102,3 +102,11 @@ test("library: the two weekly plans, six days each, warm-up first and stretching
   assert.equal(repsLabel({ sets: 3, repsMin: 10, repsMax: 12 }), "3 × 10–12");
   assert.equal(getLibraryWorkout("single-fri-arms")!.exercises.length, 12);
 });
+
+test("library: nine muscle-targeted sessions", () => {
+  const t = WORKOUT_LIBRARY.filter((w) => w.group === "targeted");
+  assert.deepEqual(t.map((w) => w.name), ["Neck", "Forearms & Grip", "Upper Chest", "Triceps", "Biceps", "Abs & Core", "Glutes", "Calves", "Side & Rear Delts"]);
+  for (const w of t) assert.ok(w.exercises.length >= 5 && w.exercises[0]!.exercise === "Warm-Up" && w.exercises.at(-1)!.exercise === "Stretching", w.key);
+  const neck = getLibraryWorkout("target-neck")!;
+  assert.equal(repsLabel(neck.exercises[1]!), "3 × 15–20");
+});

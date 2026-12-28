@@ -13,7 +13,7 @@ export interface LibraryExercise {
 }
 
 /** Which section of the Starter Workouts page a template sits in. */
-export type LibraryGroup = "starter" | "single" | "double";
+export type LibraryGroup = "starter" | "single" | "double" | "targeted";
 
 export interface LibraryWorkout {
   key: string;
@@ -28,6 +28,7 @@ export const LIBRARY_GROUPS: Array<{ key: LibraryGroup; title: string; subtitle:
   { key: "starter", title: "Starter workouts", subtitle: "Short sessions to get going. Each has a grade from E (easiest) upward." },
   { key: "single", title: "Single Muscle Workout", subtitle: "A six-day gym split, one muscle group a day. Add the days you want; each becomes its own workout you can edit." },
   { key: "double", title: "Double Muscle Workout", subtitle: "A six-day split training two muscle groups a day, running the Monday–Wednesday cycle twice a week." },
+  { key: "targeted", title: "Muscle-Targeted Workouts", subtitle: "Short sessions for one muscle — run one on its own or add it to the end of another day." },
 ];
 
 // Builders for the weekly plans, so each line reads like the plan it came from.
@@ -280,7 +281,76 @@ export const WORKOUT_LIBRARY: LibraryWorkout[] = [
   },
 ];
 
-WORKOUT_LIBRARY.push(...SINGLE_MUSCLE, ...DOUBLE_MUSCLE);
+// One muscle each. Exercise picks and rep ranges follow common strength
+// coaching guidance (sources listed in the commit that added them).
+const target = (key: string, name: string, focus: string, description: string, exercises: LibraryExercise[]): LibraryWorkout => ({
+  key: `target-${key}`,
+  name,
+  focus,
+  description,
+  group: "targeted",
+  exercises: day(exercises),
+});
+
+const MUSCLE_TARGETED: LibraryWorkout[] = [
+  target("neck", "Neck", "Targeted · neck and traps", "Front, back and sides of the neck with light weight and high reps, then shrugs for the traps. Go slow and never jerk the head.", [
+    ex("Neck Flexion", 3, 15, 20, "Light weight, slow reps"),
+    ex("Neck Extension", 3, 15, 20, "Light weight, slow reps"),
+    ex("Lateral Neck Flexion", 2, 15, 15, "Each side"),
+    ex("Barbell Shrug", 3, 10, 12),
+  ]),
+  target("forearms", "Forearms & Grip", "Targeted · forearms", "Both sides of the forearm with wrist curls, the brachialis with reverse and hammer curls, then carries and hangs for grip.", [
+    ex("Wrist Curl", 3, 12, 15),
+    ex("Reverse Wrist Curl", 3, 12, 15),
+    ex("Reverse Curl", 3, 10, 12),
+    ex("Hammer Curl", 3, 10, 12),
+    ex("Farmer's Carry", 3, 1, 1, "Walk 30–40 m per carry"),
+    ex("Dead Hang", 3, 20, 60, "Seconds — hold as long as you can"),
+  ]),
+  target("upper-chest", "Upper Chest", "Targeted · upper chest", "Incline pressing at about 30°, then low-to-high flies and feet-up push-ups that follow the line of the upper chest fibres.", [
+    ex("Incline Barbell Bench Press", 4, 6, 10, "Bench at about 30°"),
+    ex("Incline Dumbbell Press", 3, 8, 12, "Bench at about 30°"),
+    ex("Low-to-High Cable Fly", 3, 12, 15),
+    maxEffort("Decline Push-Up", 2, "As many as you can"),
+  ]),
+  target("triceps", "Triceps", "Targeted · triceps", "A heavy close-grip press, an overhead extension for the long head, skull crushers, then pushdowns to finish.", [
+    ex("Close-Grip Bench Press", 3, 6, 10),
+    ex("Two-Arm Dumbbell Overhead Extension", 3, 10, 12, "Arms overhead stretch the long head"),
+    ex("Skull Crusher", 3, 10, 12),
+    ex("Rope Pushdown", 3, 12, 15),
+  ]),
+  target("biceps", "Biceps", "Targeted · biceps", "Incline curls stretch the upper biceps, preacher curls load the part near the elbow, then concentration and hammer curls.", [
+    ex("Incline Dumbbell Curl", 3, 10, 12),
+    ex("Preacher Curl", 3, 10, 12),
+    ex("Concentration Curl", 3, 10, 12, "Each arm"),
+    ex("Hammer Curl", 3, 10, 12),
+  ]),
+  target("abs", "Abs & Core", "Targeted · abs and core", "Leg raises, weighted cable crunches, ab-wheel rollouts and bicycle crunches for the obliques.", [
+    ex("Hanging Leg Raise", 3, 10, 15, "Bend the knees until straight legs are possible"),
+    ex("Cable Crunch", 3, 10, 15),
+    ex("Ab Wheel Rollout", 3, 8, 12),
+    ex("Bicycle Crunch", 3, 20, 20, "Each side counts as one"),
+  ]),
+  target("glutes", "Glutes", "Targeted · glutes", "Hip thrusts for the squeeze at the top, Romanian deadlifts and split squats for the stretch, abduction for the side glutes.", [
+    ex("Barbell Hip Thrust", 4, 8, 12),
+    ex("Romanian Deadlift", 3, 6, 10, "Slow on the way down"),
+    ex("Bulgarian Split Squat", 3, 8, 12, "Each leg"),
+    ex("Hip Abduction Machine", 3, 15, 20),
+  ]),
+  target("calves", "Calves", "Targeted · calves", "Straight-leg raises do most of the growing, so they come first; bent-knee raises then work the soleus underneath.", [
+    ex("Standing Calf Raise", 4, 10, 12, "Pause 2 seconds at the bottom"),
+    ex("Single-Leg Calf Raise", 2, 12, 15, "Each leg"),
+    ex("Seated Calf Raise", 3, 15, 20),
+  ]),
+  target("delts", "Side & Rear Delts", "Targeted · shoulders", "Wider-looking shoulders: dumbbell and cable lateral raises for the sides, face pulls and reverse flies for the back.", [
+    ex("Lateral Raise", 4, 12, 15),
+    ex("Cable Lateral Raise", 3, 12, 15, "Each arm"),
+    ex("Face Pull", 3, 12, 15),
+    ex("Reverse Fly", 3, 12, 15),
+  ]),
+];
+
+WORKOUT_LIBRARY.push(...SINGLE_MUSCLE, ...DOUBLE_MUSCLE, ...MUSCLE_TARGETED);
 
 /** "3 × 10–12", "3 × 6+", "3 × max". */
 export function repsLabel(e: Pick<LibraryExercise, "sets" | "repsMin" | "repsMax">): string {

@@ -160,6 +160,7 @@ enum MuscleGroup {
   HAMSTRINGS
   GLUTES
   CALVES
+  NECK
   FULL_BODY
 }
 
